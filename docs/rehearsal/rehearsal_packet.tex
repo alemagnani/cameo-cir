@@ -30,8 +30,7 @@
 
 \begin{caution}
 \textbf{Ground rule.} Every number you say aloud must be in the submitted paper.
-Items marked \bg{} are project history for your own understanding: true, but not in
-the paper, so do not present them as results. Items marked \inpaper{} are safe to quote.
+Items marked \inpaper{} are safe to quote.
 \end{caution}
 
 %=====================================================================
@@ -43,7 +42,7 @@ the paper, so do not present them as results. Items marked \inpaper{} are safe t
   \item \textbf{Slides:} \texttt{docs/slides/retrank\_cameo\_slides.pdf} --- 7 slides, 16:9.
         Target \textbf{5:40--5:50} so you never get cut off.
   \item \textbf{Poster:} \texttt{docs/poster/NTCIR19-CAMEO-MagnaniA-poster.pdf} --- A0 portrait,
-        fonts embedded. \textbf{Upload by 27 Nov (AoE)} via
+        fonts embedded. \textbf{Upload deadline was 27 Nov (AoE)} --- confirm you have the upload receipt; if not, email \texttt{ntc19-poster@nii.ac.jp}. Form:
         \url{https://forms.gle/nqv8jNeEYjB3nnMG8} (one poster per task: CAMEO and R2C2).
   \item \textbf{Bring:} the slides PDF on laptop + USB stick + emailed to yourself; a
         presenter timer; this packet.
@@ -90,8 +89,8 @@ model, built on a standard two-stage design (Stage-1 retrieval $\to$ Stage-2 VLM
   \item \textbf{Recall is the bottleneck.}
     \begin{itemize}
       \item The limit is whether the answer enters the Stage-1 pool at all.
-      \item Dev R@50 plateaus at about 0.44 for visual Stage-1; with one gold answer, no
-            reranker can exceed the pool's recall.
+      \item The visual Stage-1 backbones we evaluated topped out at 0.436 Dev R@50; on our
+            single-answer Dev set, no reranker over a fixed pool can exceed its recall.
       \item Officially, three rerankers over the same pool span only 0.030 nDCG@10
             (per-topic ranges up to 0.22). Swapping Stage-1 with the reranker fixed gains
             +0.078 and +0.103.
@@ -99,7 +98,8 @@ model, built on a standard two-stage design (Stage-1 retrieval $\to$ Stage-2 VLM
   \item \textbf{Structured metadata is a complementary recall lever.}
     \begin{itemize}
       \item An LLM attribute extractor plus symbolic brand, price, format and claim matching
-            recovers products a visual encoder can't see.
+            adds structured signals, especially price, that the visual-only component does
+            not consume directly.
       \item R@50 rises from 0.44 to 0.53 on structured query types.
       \item Price carries the gain: brand only 0.084 vs.\ brand + price 0.232.
       \item It is roughly neutral on the full Dev set, which is mostly free-form (0.115 vs.\
@@ -132,8 +132,8 @@ near-zero marginal cost.
 
 \textbf{Three claims} (in this order, everywhere):
 \begin{enumerate}
-  \item \textbf{Recall is the ceiling.} No reranker can beat the candidate pool's recall.
-  \item \textbf{Price is the metadata signal that matters.} It is invisible to vision.
+  \item \textbf{Recall is the ceiling.} On our single-answer Dev set, no reranker over a fixed pool can exceed recall at that pool depth.
+  \item \textbf{Price is the metadata signal that matters.} Numeric price is not available to the visual-only component.
   \item \textbf{Local open-weight VLM rerankers are competitive} with a hosted API at
         $\sim$\$0 marginal cost.
 \end{enumerate}
@@ -162,21 +162,21 @@ CAMEO's skincare catalogue, and the main message fits in one line: on this task,
 right products into the candidate pool mattered more, on average, than how we reranked them.
 \end{say}
 
-\begin{say}{Slide 2 --- The task \hfill 0:20--1:10}
+\begin{say}{Slide 2 --- The task \hfill 0:20--1:20}
 You get a photo of a product and a shopper's request --- ``the same product but cheaper'',
 ``a gel cleanser from brand X'' --- and you rank 4,086 Vietnamese skincare products. There
 are 20 official topics, judged by pooling all teams' runs, scored with nDCG at 5 and 10.
 
 What makes it interesting is on the right: many requests are about price, brand or
-format. Those live in the product's metadata, not in its pixels, so a visual encoder can't
-see them.
+format. Those are structured fields --- especially numeric price --- that our visual-only
+component doesn't consume directly.
 
 One note before any numbers: I'll quote three kinds. Our own synthetic dev set, with one
 exact answer per query; a Claude vision-judge proxy on the official queries; and the
 official human scores. They are not comparable to each other.
 \end{say}
 
-\begin{say}{Slide 3 --- Approach \hfill 1:10--2:10}
+\begin{say}{Slide 3 --- Approach \hfill 1:20--2:10}
 Two stages. Stage 1 has two branches. The \emph{visual} branch is training-free: we
 combine CLIP ViT-bigG embeddings of the reference image and the request, and each product's
 image is fused with its name.
@@ -194,8 +194,8 @@ First finding. A reranker can only reorder what Stage 1 found. With one gold ans
 query, the best any reranker can do is the pool's recall.
 
 Look at recall at 50. The textual-inversion baseline, SEARLE, gets 0.15. The best visual
-backbone gets 0.44 --- and visual backbones plateau there. Adding metadata takes it to
-0.53; it's the only thing that broke the plateau.
+backbone we evaluated gets 0.44 --- the visual backbones we tried topped out there. Adding
+metadata takes it to 0.53.
 
 So: raise the ceiling in Stage 1. Reranking only closes the gap beneath it.
 \end{say}
@@ -203,8 +203,8 @@ So: raise the ceiling in Stage 1. Reranking only closes the gap beneath it.
 \begin{say}{Slide 5 --- Finding 2: price; local rerankers \hfill 3:00--4:00}
 Which metadata matters? Turning on one term at a time: brand alone gives 0.084; adding
 price jumps to 0.232; adding the format and claim keywords on top actually lowers it a
-little. Price is the signal --- it's exactly what ``cheaper'' asks for, and vision can't see
-it. The honest limit: on our larger, mostly free-form dev set, metadata is roughly neutral.
+little. Price is the signal --- it's exactly what ``cheaper'' asks for, and numeric price isn't
+available to our visual-only component. The honest limit: on our larger, mostly free-form dev set, metadata is roughly neutral.
 
 On the right, rerankers. Same candidate pool, proxy judge: three of four local open models
 score above the hosted Haiku API, Pixtral just below. The gaps are within noise, so I'd call
@@ -229,7 +229,7 @@ so the metadata-specific evidence comes from the dev ablation.
 
 \begin{say}{Slide 7 --- Takeaways \hfill 5:10--5:50}
 To wrap up. Recall, not reranking, caps this task in aggregate. Structured metadata ---
-especially price --- recovers what vision can't see. And local open rerankers are competitive
+especially price --- adds signals the visual-only component doesn't have. And local open rerankers are competitive
 at near-zero marginal cost. One caution: in one dev comparison, visually reranking the metadata
 pool lowered quality from 0.200 to 0.173, and we haven't verified why. Next: better brand
 resolution, repeating that audit, and validating the extractor on natural queries. Thank you
@@ -248,7 +248,7 @@ at the blocks as you go.
 \begin{say}{30 seconds (the hallway version)}
 We did composed image retrieval on a Vietnamese skincare catalogue. The main lesson: getting
 the right products into the candidate pool matters more than reranking. Here
-[\emph{Finding 1}] a perfect reranker can't beat the pool's recall; product metadata,
+[\emph{Finding 1}] on our single-answer Dev set a perfect reranker can't beat the pool's recall; product metadata,
 mostly price, is what broke the visual ceiling [\emph{Finding 2}]; and local open rerankers
 are competitive with a hosted API at near-zero marginal cost [\emph{Finding 3}]. Officially
 we were third of five; at nDCG@10 the top four are within 0.019.
@@ -264,7 +264,7 @@ we were third of five; at nDCG@10 the top four are within 0.019.
   \item \emph{Evaluation Regimes:} three different scoreboards --- our synthetic dev set, an LLM-judge
         proxy, and the official human scores --- so don't compare across them.
   \item \emph{Finding 1:} recall at 50 goes 0.15 $\to$ 0.44 $\to$ 0.53; the visual
-        backbones plateau, and only metadata breaks it.
+        backbones we evaluated topped out at 0.44; metadata fusion reached 0.53.
   \item \emph{Finding 2:} brand alone 0.084, add price 0.232; the keyword bonuses add noise.
   \item \emph{Finding 3:} three of four local rerankers score above the API, within noise;
         Pixtral just below; near-zero marginal cost per pass.
@@ -314,9 +314,6 @@ the paper.
         graded). \emph{Why:} the only quality signal on the real queries before results came
         out. \emph{Known weakness:} lenient, uncalibrated, n=20, so we used it only for
         direction. \inpaper
-  \item \textbf{First hosted-API reranking} (Sonnet/Haiku listwise). \emph{Result:} it helped
-        the proxy judge but did nothing on Dev, the first sign that reranking can't recover
-        answers missing from the pool. \bg
 \end{enumerate}
 
 \subsection*{Phase 3 --- Attacking recall with better encoders (June)}
@@ -324,7 +321,7 @@ the paper.
   \item \textbf{Stage-1 backbone sweep:} SEARLE-OTI (R@20 0.142), ViT-H/14 (0.343),
         ViT-bigG-14 + name fusion (0.359; R@50 0.436), EVA02-L (0.294). \emph{Why:} to test
         whether recall was limited by the encoder. \emph{Result:} about 4$\times$ better than
-        SEARLE, then a plateau near 0.44 R@50. The visual backbones we evaluated all plateaued there.
+        SEARLE; the visual backbones we evaluated topped out at 0.436 R@50.
         \inpaper
   \item \textbf{Name fusion:} blend each product's image vector with its product-name text
         vector ($a{=}0.2$). \emph{Why:} lets brand or format words in the request match the
@@ -371,12 +368,9 @@ the paper.
 
 \subsection*{Phase 5 --- Submission (July 10)}
 \begin{enumerate}[resume,leftmargin=*]
-  \item \textbf{Five runs, chosen for diversity} across Stage-1 pools and rerankers, to hedge
-        against an unknown test distribution. Run1 (metadata-fused + Qwen-72B) was primary.
-        The organizers confirmed no resubmission, so these runs are final. \emph{Honest
-        note:} the proxy judge clustered all strong configs at $\sim$0.88--0.91, so it
-        couldn't tell Stage-1 pools apart. That's why three SEARLE-pool runs made the
-        cut. \bg
+  \item \textbf{Five runs} across Stage-1 pools and rerankers; Run1 (metadata-fused +
+        Qwen-72B) was primary. The paper doesn't document the selection rationale, so don't
+        give one.
 \end{enumerate}
 
 \subsection*{Phase 6 --- Official analysis and paper (Aug--Oct)}
@@ -415,8 +409,8 @@ It isn't established. At nDCG@10 the top four are within 0.019 on 20 topics, and
 significance or equivalence tests, so we don't infer an order. (At nDCG@5 the spread is
 larger.) \\ \addlinespace
 Why three runs on the weak SEARLE pool? &
-We chose the five runs for diversity, and before results our proxy judge couldn't separate
-the Stage-1 pools. It turned out to be useful: those three runs are a clean
+The paper doesn't document the pre-submission selection rationale. After release, Runs 2--4
+proved useful: they share identical SEARLE-Phi candidate membership, so they give a clean
 reranker-only comparison on official data. \\ \addlinespace
 Reranking hurt the metadata pool on dev --- why rerank Run1? &
 That was one recorded dev comparison, and the mechanism isn't verified because the reranked
@@ -427,15 +421,17 @@ Yes, it reflects the generator's notion of the right answer. That's why we use i
 relative recall signal, check direction on the proxy, and never tuned on the official
 queries. \\ \addlinespace
 Why training-free, not a trained CIR model? &
-The training-free composition needs no CIR training, and the evidence pointed at recall from
-metadata, not a better visual embedding. MagicLens, the purpose-built option, was blocked
-by its environment. \\ \addlinespace
+No task relevance labels were available before submission, so we used a training-free visual
+retriever and investigated metadata as a complementary recall lever. We did not establish that
+trained CIR models would fail; our MagicLens attempt was blocked by its environment. \\ \addlinespace
 How accurate is the LLM extractor on real queries? &
 On templated dev queries: brand 428/429, price 40/40. We haven't measured it on the
 natural official queries; that's future work. \\ \addlinespace
 What about ``same brand'' when the brand isn't named? &
-The extractor is text-only, so it resolves the brand only if the text names it. A lookup
-of the reference product's brand would handle the rest; we left that to the fusion side. \\ \addlinespace
+The extractor is text-only, so it resolves the brand only if the text names it. If not, the
+metadata branch abstains and the system falls back to the visual ranking. Looking up the
+reference product's brand is a straightforward extension, but it wasn't implemented in the
+evaluated pipeline. \\ \addlinespace
 Why a Gaussian on price? &
 It peaks at the target price and decays with the relative difference, so ``around 49k''
 prefers products near 49k. It's a fixed bandwidth, $\sigma=0.4$. \\ \addlinespace
@@ -445,9 +441,19 @@ it costs one generation per query. \\ \addlinespace
 Why is the proxy so much higher than the official score? &
 Different ground truth: a lenient graded LLM judge over our own runs vs.\ pooled human
 judgments. The regimes aren't comparable. \\ \addlinespace
-Why are price-band topics hard if recall is fine? &
-Many products plausibly fit; the difficulty is putting the best ones at the top. It's
-descriptive. Those topics also combine brand, format and ingredient constraints. \\ \addlinespace
+If price carries the metadata gain, why were official price-band topics your hardest? &
+Different regimes. The Dev ablation isolates price with gold structured fields; the natural
+official topics combine price with brand, format and ingredient constraints, and extractor
+accuracy there wasn't measured. On Run1 their candidate recall wasn't lower, so the gap was in
+top-rank ordering. We report it descriptively, not as evidence that price itself causes
+difficulty. \\ \addlinespace
+Are the +0.078 / +0.103 Stage-1 gains significant? &
+We report no paired significance or equivalence test for them. They're matched-reranker point
+estimates over 20 topics, with 13/2/5 and 15/2/3 win/tie/loss. The claim is the narrower
+descriptive one: the aggregate Stage-1 changes were larger than the 0.030 reranker spread. \\ \addlinespace
+Why R@50 when the reranker sees only 20? &
+R@50 diagnoses the fuller Stage-1 pool; the deployed reranker's ceiling is R@20. The direction
+is the same at both depths: 0.359$\to$0.431 at R@20, 0.436$\to$0.527 at R@50. \\ \addlinespace
 The 0.22 per-topic reranker range? &
 The 0.03 aggregate hides cancellation: individual topics are quite sensitive to the
 reranker even though the averages match. \\ \addlinespace
@@ -492,7 +498,7 @@ validating the extractor on natural queries. \\
   \item[$\square$] Say the five numbers from memory.
   \item[$\square$] Practise five Q\&A answers out loud, at 20--30 seconds each.
   \item[$\square$] Hybrid check: screen-share the slides PDF, mic, presenter timer.
-  \item[$\square$] Upload the CAMEO poster (and R2C2) by 27 Nov AoE.
+  \item[$\square$] Confirm the CAMEO (and R2C2) poster upload receipts (deadline was 27 Nov AoE).
 \end{itemize}
 
 \end{document}

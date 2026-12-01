@@ -5,12 +5,12 @@ Short version. The full script, poster tours, decision log and Q&A are in
 
 ## 30-second pitch
 - Across Dev and the aggregate official results, getting the right products into the candidate pool was the bigger lever. Individual topics can still be quite sensitive to the reranker.
-- Structured metadata, price above all, brings back products a visual encoder can't see.
+- Structured metadata, price above all, adds signals our visual-only component doesn't consume directly.
 - Local open-weight VLM rerankers are competitive with the hosted API at near-zero marginal cost, once a GPU host is rented.
 - Best run: 0.740 / 0.714 nDCG@5/@10, 3rd of 5 teams at both cutoffs. At nDCG@10 the top four teams are within 0.019, and we don't infer an order among 2nd–4th.
 
 ## Walk the poster (top to bottom, left to right)
-1. **The Task:** a reference image plus a shopper request goes in; a ranking of 4,086 Vietnamese skincare products comes out. Many requests are about price, brand or format, which live in the metadata, not the pixels.
+1. **The Task:** a reference image plus a shopper request goes in; a ranking of 4,086 Vietnamese skincare products comes out. Many requests are about price, brand or format, structured fields (especially numeric price) that our visual-only component doesn't consume directly.
 2. **Approach:**
    - A training-free CLIP ViT-bigG branch, plus a metadata branch where Claude Haiku extracts brand, price, format and claim from the request.
    - Products of that brand are scored by price proximity and keyword hits. The branch abstains if no brand is confidently named.
@@ -20,7 +20,7 @@ Short version. The full script, poster tours, decision log and Q&A are in
    - Official-20 proxy: a cached Claude Sonnet vision judge over our runs. 20 queries, one pass, noisy, not calibrated against human assessors.
    - Official: pooled human judgments.
    - These can't be compared with each other.
-4. **Finding 1:** Dev R@50 goes 0.154 (SEARLE-Phi) → 0.436 (bigG + name fusion) → 0.527 (metadata-fused). With one gold answer, no reranker can beat the pool's recall.
+4. **Finding 1:** Dev R@50 goes 0.154 (SEARLE-Phi) → 0.436 (bigG + name fusion) → 0.527 (metadata-fused). The visual backbones we evaluated topped out at 0.436. On our single-answer Dev set, no reranker over a fixed pool can beat its recall.
 5. **Finding 2:**
    - Metadata-only with gold fields: brand only 0.084, brand + price 0.232, all four terms 0.211.
    - Extraction loses nothing on the templated price rules, but hasn't been validated on natural queries.

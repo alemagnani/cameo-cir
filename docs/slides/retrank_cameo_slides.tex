@@ -58,8 +58,8 @@ modification}, rank a fixed catalogue.
 \begin{column}{0.44\textwidth}
 \footnotesize
 \begin{block}{Why it's hard here}
-Many requests are about \textbf{price, brand, format} --- attributes in the
-product's text metadata, invisible to a purely visual encoder.
+Many requests are about \textbf{price, brand, format} --- structured fields,
+especially numeric price, that our visual-only component does not consume directly.
 \end{block}
 \begin{block}{How we measured (not comparable)}
 \textbf{Dev-429}: our synthetic set, one exact answer per query.\\
@@ -133,7 +133,7 @@ bigG + name fusion (visual)    & 0.359 & 0.436 & 0.157 \\
 \end{center}
 \medskip
 \begin{center}\color{accent}
-Visual backbones plateau near 0.44 R@50; only metadata breaks it.\\
+The visual backbones we evaluated topped out at 0.436 R@50; metadata-fused retrieval reached 0.527.\\
 Improving Stage-1 raises the ceiling; reranker tuning only closes the gap beneath it.
 \end{center}
 \end{frame}
@@ -222,8 +222,8 @@ candidates), so metadata's own effect is shown on Dev.}
 \begin{frame}{Takeaways}
 \begin{itemize}
   \item \textbf{Recall, not reranking,} caps CIR on a structured e-commerce corpus --- in aggregate; single topics can still be reranker-sensitive.
-  \item \textbf{Structured metadata --- especially price ---} recovers what a
-        visual encoder cannot see; gains concentrate on structured requests.
+  \item \textbf{Structured metadata --- especially price ---} adds signals
+        unavailable to the visual-only component; gains concentrate on structured requests.
   \item \textbf{Local open-weight VLM rerankers} are competitive with a hosted
         API at near-zero marginal cost.
 \end{itemize}

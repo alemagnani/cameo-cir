@@ -59,8 +59,8 @@ modification}, rank a fixed catalogue.
         nDCG@5 / nDCG@10.
 \end{itemize}
 \callout{\textbf{Why it is hard here:} many requests are about
-\emph{price, brand, format} --- attributes that live in the product's text
-metadata and are invisible to a purely visual encoder.}
+\emph{price, brand, format} --- structured fields, especially numeric price,
+that our visual-only component does not consume directly.}
 }
 
 \column{0.66}
@@ -175,7 +175,7 @@ bigG $+$ name fusion (visual)  & 0.359 & 0.436 & 0.157 \\
 \end{tabular}}
 \end{center}
 \vspace{2mm}
-Visual backbones plateau near 0.44 R@50; only metadata fusion breaks it.
+The visual backbones we evaluated topped out at 0.436 R@50; metadata-fused retrieval reached 0.527.
 On the SEARLE-Phi pool a \emph{perfect} reranker still misses $>$84\% of
 queries.
 \callout{Improving Stage-1 raises the ceiling; reranker tuning only closes the
@@ -189,7 +189,7 @@ gap beneath it.}
         than symbolic brand matching.
   \item \textbf{Format/claim as hard filters:} the pool collapses.
   \item \textbf{Visually reranking the metadata pool:} Dev 0.200$\to$0.173
-        in one run --- a caution; mechanism unverified.
+        in one recorded Dev comparison --- a caution; mechanism unverified.
   \item \textbf{MagicLens:} environment blocked, not measured.
 \end{itemize}
 }
@@ -313,8 +313,8 @@ cheaper & pricier & format & claim & brand swap \\ \midrule
 \begin{itemize}
   \item \textbf{Recall, not reranking,} caps CIR on a structured e-commerce
         corpus --- in aggregate; single topics can still be reranker-sensitive.
-  \item \textbf{Structured metadata --- especially price ---} recovers what a
-        visual encoder cannot see; gains concentrate on structured requests.
+  \item \textbf{Structured metadata --- especially price ---} adds signals
+        unavailable to the visual-only component; gains concentrate on structured requests.
   \item \textbf{Local open-weight VLM rerankers} are competitive with a hosted
         API at near-zero marginal cost.
   \item \textbf{Next:} brand resolution; re-audit metadata-pool reranking;
