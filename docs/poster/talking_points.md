@@ -6,7 +6,7 @@ Short version. The full script, poster tours, decision log and Q&A are in
 ## 30-second pitch
 - Across Dev and the aggregate official results, getting the right products into the candidate pool was the bigger lever. Individual topics can still be quite sensitive to the reranker.
 - Structured metadata, price above all, adds signals our visual-only component doesn't consume directly.
-- Local open-weight VLM rerankers are competitive with the hosted API at near-zero marginal cost, once a GPU host is rented.
+- Local open-weight VLM rerankers are competitive with the hosted API reranker.
 - Best run: 0.740 / 0.714 nDCG@5/@10, 3rd of 5 teams at both cutoffs. At nDCG@10 the top four teams are within 0.019, and we don't infer an order among 2nd–4th.
 
 ## Walk the poster (top to bottom, left to right)
@@ -28,8 +28,7 @@ Short version. The full script, poster tours, decision log and Q&A are in
 6. **Finding 3:**
    - Same SEARLE-Phi pool, proxy judge: Qwen-72B 0.913, InternVL3-38B 0.907, Qwen-32B 0.894, Haiku API 0.872, Pixtral 0.869.
    - Three of four local models score above the API, with the gaps within noise.
-   - An extra pass costs about $0 at the margin, vs about $11 on the API.
-7. **Implementation & Cost:** about $235 in hosted-LLM API calls plus about $60 of GPU.
+7. **Implementation:** open_clip ViT-bigG/14; Claude Haiku extractor; vLLM rerankers on rented A100s. All models used as released; no model was trained.
 8. **Official Results:**
    - Same pool, three rerankers: 0.030 apart (Friedman p≈0.52); per-topic ranges reach 0.22.
    - Same reranker, new Stage-1 pool: +0.078 (Run2→Run1) and +0.103 (Run4→Run5).

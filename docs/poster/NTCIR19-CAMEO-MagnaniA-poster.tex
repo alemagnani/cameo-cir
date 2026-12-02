@@ -227,32 +227,31 @@ all four terms           & 0.211 \\
 Same SEARLE-Phi top-20 pool, Official-20 proxy judge:
 \vspace{3mm}
 \begin{center}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}lcc@{}}
+\begin{tabular}{@{}llc@{}}
 \toprule
-Reranker & proxy nDCG@10 & marginal cost/pass \\ \midrule
-Qwen2.5-VL-72B (local)    & \textbf{0.913} & $\sim$\$0 \\
-InternVL3-38B (local)     & 0.907 & $\sim$\$0 \\
-Qwen2.5-VL-32B (local)    & 0.894 & $\sim$\$0 \\
-Haiku (hosted API)        & 0.872 & $\sim$\$11 \\
-Pixtral-Large (local)     & 0.869 & $\sim$\$0 \\
+Reranker & served & proxy nDCG@10 \\ \midrule
+Qwen2.5-VL-72B    & local & \textbf{0.913} \\
+InternVL3-38B     & local & 0.907 \\
+Qwen2.5-VL-32B    & local & 0.894 \\
+Haiku             & hosted API & 0.872 \\
+Pixtral-Large     & local & 0.869 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{center}
 \vspace{2mm}
 Three of four local models score above the API, but the gaps are within proxy
-noise. $\sim$\$0 is the \emph{marginal} cost once a GPU is rented --- which made
-a 21-configuration LLM-guided search affordable.
+noise. Local serving also made a 21-configuration LLM-guided
+configuration search practical.
 }
 
-\block{Implementation \& Cost}{
+\block{Implementation}{
 \begin{itemize}
   \item open\_clip ViT-bigG/14 (\texttt{laion2b\_s39b\_b160k}); corpus
         embeddings cached; exhaustive cosine search.
   \item Extractor: Claude Haiku, per-query cached. Rerankers: vLLM on rented
         dual-A100 hosts.
-  \item Total spend: $\sim$\$235 hosted-LLM API (early reranking, Dev
-        generation, proxy judge, extractor) $+$ $\sim$\$60 GPU.
+  \item All encoders and VLMs used as released (no CIR training); only
+        composition/fusion settings were selected on Dev.
 \end{itemize}
 }
 
@@ -316,7 +315,7 @@ cheaper & pricier & format & claim & brand swap \\ \midrule
   \item \textbf{Structured metadata --- especially price ---} adds signals
         unavailable to the visual-only component; gains concentrate on structured requests.
   \item \textbf{Local open-weight VLM rerankers} are competitive with a hosted
-        API at near-zero marginal cost.
+        API reranker.
   \item \textbf{Next:} brand resolution; re-audit metadata-pool reranking;
         validate extraction on natural queries.
 \end{itemize}

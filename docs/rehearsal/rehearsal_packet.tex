@@ -250,7 +250,7 @@ We did composed image retrieval on a Vietnamese skincare catalogue. The main les
 the right products into the candidate pool matters more than reranking. Here
 [\emph{Finding 1}] on our single-answer Dev set a perfect reranker can't beat the pool's recall; product metadata,
 mostly price, is what broke the visual ceiling [\emph{Finding 2}]; and local open rerankers
-are competitive with a hosted API at near-zero marginal cost [\emph{Finding 3}]. Officially
+are competitive with a hosted API reranker [\emph{Finding 3}]. Officially
 we were third of five; at nDCG@10 the top four are within 0.019.
 \end{say}
 
@@ -267,7 +267,7 @@ we were third of five; at nDCG@10 the top four are within 0.019.
         backbones we evaluated topped out at 0.44; metadata fusion reached 0.53.
   \item \emph{Finding 2:} brand alone 0.084, add price 0.232; the keyword bonuses add noise.
   \item \emph{Finding 3:} three of four local rerankers score above the API, within noise;
-        Pixtral just below; near-zero marginal cost per pass.
+        Pixtral just below. (The poster has no cost figures; don't lead with cost.)
   \item \emph{Official Results:} 0.740 / 0.714, third of five. Same pool with three rerankers
         moves 0.03; a new Stage-1 pool with the same reranker moves 0.08--0.10. Whole-Stage-1
         swaps, so metadata's own effect comes from Dev.
@@ -283,6 +283,42 @@ on the price rules); the Friedman test (p$\approx$0.52); the per-topic reranker 
 (0.22); the caution that visually reranking the metadata pool lowered Dev quality
 (0.200 $\to$ 0.173) with an unverified mechanism; and the negative results.
 \end{say}
+
+%=====================================================================
+\section{Models: off the shelf or trained?}
+\textbf{We trained no model weights.} Every encoder and LLM/VLM was used as released, frozen.
+Only a few settings were chosen on the synthetic Dev-429 set (composition weights
+$w_\text{img}{=}w_\text{txt}{=}1$, name fusion $a{=}0.2$, brand-union on, reranker model, $K{=}20$).
+Official human labels did not exist before submission and were used only for post-hoc analysis.
+\emph{One line:} ``Everything is pretrained and frozen; we only chose a few fusion settings on a
+synthetic dev set where the answer is known by construction.''
+
+\begin{longtable}{@{}p{0.27\linewidth}p{0.2\linewidth}p{0.47\linewidth}@{}}
+\toprule
+\textbf{Model} & \textbf{Ours?} & \textbf{Data and labels behind it} \\ \midrule \endhead
+CLIP ViT-L/14 + SEARLE $\Phi$ (Runs 2--4 pool) & off the shelf & $\Phi$ pretrained by the
+SEARLE authors on 100K \emph{unlabeled} ImageNet1K images (distilled from OTI); no CIR triplets. \\
+SEARLE-OTI (sweep only) & no training & We ran per-image token optimization on our corpus images
+against frozen CLIP, SEARLE's recipe, 350 steps; no labels. \bg \\
+open\_clip ViT-H/14, ViT-bigG/14 (final), EVA02-L & off the shelf & Contrastive pretraining on
+web image--text pairs (LAION-2B for open\_clip); no task labels. \\
+MagicLens & never ran & Its authors trained on 36.7M web-mined triplets; env-blocked for us. \\
+Claude Haiku (extractor) & off the shelf & Zero-shot JSON prompt over the request text only. \\
+Qwen2.5-VL-72B/32B-Instruct, InternVL3-38B, Pixtral-Large FP8 & off the shelf & Released weights,
+served with vLLM, zero-shot listwise prompt, greedy decoding. \bg{} The prompt also lists each
+candidate's English name; the paper describes images tagged with ids. \\
+Claude Haiku (API reranker) & off the shelf & Same listwise task, early baseline (0.872 proxy). \\
+Claude Sonnet (proxy judge) & off the shelf & 0/1/2 rubric with three calibration examples
+(few-shot); sees images and name/brand/description. \\
+Claude Sonnet (Dev paraphrases) & off the shelf & Generated free-form Dev queries ($\approx$\$40). \\
+Metadata scoring & hand-set & Weights 1/2/2, $\sigma{=}0.4$, fuzzy 0.85, abstain if $|B|>200$,
+keyword dictionaries: all fixed by hand, not fitted. \\
+\bottomrule
+\end{longtable}
+
+\textbf{Labels:} Dev-429 gold answers $\to$ setting selection and the automated search's objective;
+Dev gold fields $\to$ grading the extractor and the gold-field ablation; proxy scores $\to$ direction
+checks only; official judgments $\to$ post-hoc analysis only.
 
 %=====================================================================
 \section{Everything we did, and why}
