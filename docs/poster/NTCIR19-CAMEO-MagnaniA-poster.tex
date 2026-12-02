@@ -59,6 +59,8 @@ modification}, rank a fixed catalogue.
         \emph{``a gel cleanser from brand X''}.
   \item \textbf{Judging:} pooled across teams, 3-point human relevance;
         nDCG@5 / nDCG@10.
+  \item \textbf{Our models:} all used as released, no CIR training;
+        exhaustive search, $a{=}0.2$, $\sigma{=}0.4$.
 \end{itemize}
 \callout{\textbf{Why it is hard here:} many requests are about
 \emph{price, brand, format} --- structured fields, especially numeric price,
@@ -71,47 +73,66 @@ that our visual-only component does not consume directly.}
 
 \vspace{4mm}
 
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\fontsize{9}{11}\selectfont,
+  box/.style={draw=accent, thick, rounded corners, align=center, minimum height=12mm,
+              text width=3.6cm, inner sep=3pt, fill=accent!6},
+  io/.style={draw=black!60, thick, rounded corners, align=center, minimum height=10mm,
+             text width=2.2cm, inner sep=3pt, fill=black!6},
+  op/.style={draw=accentdk, thick, rounded corners, align=center, minimum height=12mm,
+             text width=2.5cm, inner sep=3pt, fill=accent!18},
+  arr/.style={-{Latex[length=2mm]}, semithick},
+  lbl/.style={font=\fontsize{8}{9}\selectfont\itshape, text=black!70, align=center},
+]
+  % inputs
+  \node[io] (img) {Reference image};
+  \node[io, below=6mm of img] (txt) {Request text\\(VN$\to$EN)};
+  % lane 1: embedding retrieval
+  \node[box, right=12mm of img, text width=6.4cm] (clip)
+        {\textbf{(1) Embedding retrieval}\\CLIP ViT-bigG: image $+$ request $\to$ query
+         vector; cosine vs.\ \emph{all} catalogue products (image$+$name vectors)};
+  % lane 2: metadata retrieval
+  \node[box, anchor=north west, text width=2.6cm] (llm) at ([yshift=-7mm]clip.south west)
+        {\textbf{(2a) Claude Haiku}\\reads \emph{text only}\\$\to$ brand, price,\\format, claim};
+  \node[box, anchor=north west, text width=2.9cm] (lookup) at ([xshift=6mm]llm.north east)
+        {\textbf{(2b) Catalogue lookup}\\same-brand products, ranked by price closeness
+         $+$ keywords\\{\itshape no brand $\Rightarrow$ abstain}};
+  % catalogue (data) feeding the lookup
+  \node[io, below=6mm of lookup, fill=lightgray, text width=4.6cm] (cat)
+        {\textbf{Catalogue:} 4{,}086 products\\(image, name, brand, price)};
+  % fusion, rerank
+  \node[op, anchor=west] (fuse) at ($(clip.east)!0.5!(clip.east |- lookup.east) + (12mm,0)$)
+        {\textbf{(3) Fusion}\\metadata hits first,\\then CLIP list};
+  \node[box, right=10mm of fuse, text width=3.2cm] (rerank)
+        {\textbf{(4) Local VLM rerank}\\Qwen2.5-VL-72B orders the top 20 (sees reference $+$ request $+$ candidates)};
+  \node[io, right=8mm of rerank, text width=1.8cm] (out) {Ranked\\list};
+  % arrows
+  \draw[arr] (img) -- (img -| clip.west);
+  \draw[arr] (txt.east) -- ++(5mm,0) |- ([yshift=-4mm]clip.west);
+  \draw[arr] (txt.east) -- ++(5mm,0) |- (llm.west);
+  \draw[arr] (llm.east |- lookup.west) -- (lookup.west);
+  \draw[arr] (cat) -- node[lbl, right, pos=0.2]{brand \& price fields} (lookup);
+  \draw[arr] (clip.east) -| (fuse.north);
+  \draw[arr] (lookup.east) -| (fuse.south);
+  \draw[arr] (fuse) -- (rerank);
+  \draw[arr] (rerank) -- (out);
+  % stage boxes
+  \node[draw=accent, dashed, rounded corners, inner sep=3mm,
+        fit=(clip)(llm)(lookup)(fuse),
+        label={[font=\fontsize{9}{11}\selectfont\bfseries, text=accentdk]above:Stage 1: two retrievals side by side, then fusion}] {};
+  \node[draw=accent, dashed, rounded corners, inner sep=3mm,
+        fit=(rerank),
+        label={[font=\fontsize{9}{11}\selectfont\bfseries, text=accentdk]above:Stage 2: rerank}] {};
+\end{tikzpicture}}
+\vspace{3mm}
+
 \raggedright
-\textbf{Stage 1} runs \textbf{two retrievals side by side}, (1) and (2), then merges them in (3);
-it is not an embedding search with a filter. \textbf{Stage 2} reranks the top 20.
-\vspace{3mm}
-
-\begin{minipage}[t]{0.32\linewidth}
-\textbf{\color{accentdk}(1) Embedding retrieval}
-\begin{itemize}
-  \item Training-free CLIP ViT-bigG composition
-        $q=\mathrm{norm}(\hat e_\text{img}+\hat e_\text{txt})$.
-  \item Each product vector fuses its image and name embeddings ($a{=}0.2$).
-  \item Cosine over \emph{all} 4{,}086 products; no filter, no ANN.
-\end{itemize}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.32\linewidth}
-\textbf{\color{accentdk}(2) Metadata retrieval}
-\begin{itemize}
-  \item An LLM (Claude Haiku) reads \emph{only the request text} (not the
-        image) and writes the target brand, price (VND), format, claim.
-  \item The \textbf{catalogue's own brand and price fields} do the rest: keep
-        products of that \textbf{brand}; score by Gaussian \textbf{price}
-        closeness ($\sigma{=}0.4$) $+$ format/claim keyword hits.
-  \item No confident brand $\Rightarrow$ \emph{abstain} (returns nothing).
-\end{itemize}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.32\linewidth}
-\textbf{\color{accentdk}(3) Fuse, then rerank}
-\begin{itemize}
-  \item Metadata hits go \textbf{first}, then the embedding list
-        (duplicates removed).
-  \item A local open-weight VLM (Qwen2.5-VL-72B, vLLM) reorders the top
-        $K{=}20$ against the reference image $+$ request.
-  \item All models used as released; no CIR training.
-\end{itemize}
-\end{minipage}
-\vspace{3mm}
-
 \callout{\textbf{Example:} ``same brand but cheaper, around 49k'' $\to$ extractor:
 brand $=$ X, price $=$ 49{,}000 VND $\to$ all brand-X products, closest to 49k first
 $\to$ placed above the CLIP list $\to$ VLM reranks the top 20. With no brand named,
-the output is just the CLIP list, reranked (the extractor cannot read the brand off the image).}
+the output is just the CLIP list, reranked.}
 }
 
 \end{columns}
@@ -138,9 +159,8 @@ Regime & Ground truth & Used for \\ \midrule
 \end{tabular}
 \end{center}
 \vspace{2mm}
-Dev-429: five templated rules (\emph{cheaper}/\emph{pricier} same brand;
-\emph{format}/\emph{brand}/\emph{claim} swap). Low Dev vs.\ high proxy scores
-reflect the metric, not the system. Never tuned on official queries.
+Dev-429: five templated rules (cheaper, pricier, format/brand/claim swap).
+Low Dev vs.\ high proxy reflects the metric. Never tuned on official queries.
 }
 
 \block{Finding 1 --- Recall Is the Ceiling}{
