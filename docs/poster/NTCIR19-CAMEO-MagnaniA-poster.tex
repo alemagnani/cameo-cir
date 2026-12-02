@@ -37,7 +37,7 @@
   \vspace{4mm}
   {\large NTCIR-19 CAMEO --- Composed Image Retrieval (CIR) Subtask \quad$\cdot$\quad Tokyo, December 2026\par}
   \vspace{10mm}
-  {\Large\bfseries Main finding: the candidate pool is the bottleneck; product metadata, especially price, gets more right answers into it.\par}
+  {\Large\bfseries Main finding: recall, not reranking, is the bottleneck; structured metadata lifts Dev recall on structured requests (R@50 0.436\,$\to$\,0.527).\par}
 }
 
 \begin{document}
@@ -59,8 +59,8 @@ modification}, rank a fixed catalogue.
         \emph{``a gel cleanser from brand X''}.
   \item \textbf{Judging:} pooled across teams, 3-point human relevance;
         nDCG@5 / nDCG@10.
-  \item \textbf{Our models:} all used as released, no CIR training;
-        exhaustive search, $a{=}0.2$, $\sigma{=}0.4$.
+  \item \textbf{Settings:} the CLIP composition needs no CIR training;
+        exhaustive search, name fusion $a{=}0.2$, price bandwidth $\sigma{=}0.4$.
 \end{itemize}
 \callout{\textbf{Why it is hard here:} many requests are about
 \emph{price, brand, format} --- structured fields, especially numeric price,
@@ -76,13 +76,13 @@ that our visual-only component does not consume directly.}
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-  font=\fontsize{9}{11}\selectfont,
+  font=\fontsize{10}{12}\selectfont,
   box/.style={draw=accent, thick, rounded corners, align=center, minimum height=12mm,
               text width=3.6cm, inner sep=3pt, fill=accent!6},
   io/.style={draw=black!60, thick, rounded corners, align=center, minimum height=10mm,
              text width=2.2cm, inner sep=3pt, fill=black!6},
   op/.style={draw=accentdk, thick, rounded corners, align=center, minimum height=12mm,
-             text width=2.5cm, inner sep=3pt, fill=accent!18},
+             text width=2.8cm, inner sep=3pt, fill=accent!18},
   arr/.style={-{Latex[length=2mm]}, semithick},
   lbl/.style={font=\fontsize{8}{9}\selectfont\itshape, text=black!70, align=center},
 ]
@@ -90,49 +90,49 @@ that our visual-only component does not consume directly.}
   \node[io] (img) {Reference image};
   \node[io, below=6mm of img] (txt) {Request text\\(VN$\to$EN)};
   % lane 1: embedding retrieval
-  \node[box, right=12mm of img, text width=6.4cm] (clip)
+  \node[box, right=12mm of img, text width=8.2cm] (clip)
         {\textbf{(1) Embedding retrieval}\\CLIP ViT-bigG: image $+$ request $\to$ query
-         vector; cosine vs.\ \emph{all} catalogue products (image$+$name vectors)};
+         vector; exhaustive cosine over image$+$name vectors, reference excluded};
   % lane 2: metadata retrieval
-  \node[box, anchor=north west, text width=2.6cm] (llm) at ([yshift=-7mm]clip.south west)
-        {\textbf{(2a) Claude Haiku}\\reads \emph{text only}\\$\to$ brand, price,\\format, claim};
-  \node[box, anchor=north west, text width=2.9cm] (lookup) at ([xshift=6mm]llm.north east)
+  \node[box, anchor=north west, text width=3.3cm] (llm) at ([yshift=-7mm]clip.south west)
+        {\textbf{(2a) Claude Haiku}\\reads \emph{text only} $\to$\\brand, price, format, claim};
+  \node[box, anchor=north west, text width=4.1cm] (lookup) at ([xshift=6mm]llm.north east)
         {\textbf{(2b) Catalogue lookup}\\same-brand products, ranked by price closeness
-         $+$ keywords\\{\itshape no brand $\Rightarrow$ abstain}};
+         $+$ format/claim keywords\\{\itshape no or too-broad brand $\Rightarrow$ abstain}};
   % catalogue (data) feeding the lookup
-  \node[io, below=6mm of lookup, fill=lightgray, text width=4.6cm] (cat)
-        {\textbf{Catalogue:} 4{,}086 products\\(image, name, brand, price)};
+  \node[io, below=5mm of lookup, fill=lightgray, text width=7.4cm] (cat)
+        {\textbf{Catalogue:} 4{,}086 products (image, translated\\name/description, brand, price in VND)};
   % fusion, rerank
   \node[op, anchor=west] (fuse) at ($(clip.east)!0.5!(clip.east |- lookup.east) + (12mm,0)$)
-        {\textbf{(3) Fusion}\\metadata hits first,\\then CLIP list};
-  \node[box, right=10mm of fuse, text width=3.2cm] (rerank)
-        {\textbf{(4) Local VLM rerank}\\Qwen2.5-VL-72B orders the top 20 (sees reference $+$ request $+$ candidates)};
+        {\textbf{(3) Fusion}\\metadata hits first,\\then unseen CLIP hits};
+  \node[box, right=10mm of fuse, text width=3.8cm] (rerank)
+        {\textbf{(4) Local VLM rerank}\\Qwen2.5-VL-72B reorders the top 20 (sees reference $+$ request $+$ candidate images); tail kept};
   \node[io, right=8mm of rerank, text width=1.8cm] (out) {Ranked\\list};
   % arrows
   \draw[arr] (img) -- (img -| clip.west);
   \draw[arr] (txt.east) -- ++(5mm,0) |- ([yshift=-4mm]clip.west);
   \draw[arr] (txt.east) -- ++(5mm,0) |- (llm.west);
   \draw[arr] (llm.east |- lookup.west) -- (lookup.west);
-  \draw[arr] (cat) -- node[lbl, right, pos=0.2]{brand \& price fields} (lookup);
+  \draw[arr] (cat) -- (lookup);
   \draw[arr] (clip.east) -| (fuse.north);
   \draw[arr] (lookup.east) -| (fuse.south);
   \draw[arr] (fuse) -- (rerank);
   \draw[arr] (rerank) -- (out);
   % stage boxes
-  \node[draw=accent, dashed, rounded corners, inner sep=3mm,
+  \node[draw=accentdk, very thick, dashed, rounded corners, inner sep=3mm,
         fit=(clip)(llm)(lookup)(fuse),
-        label={[font=\fontsize{9}{11}\selectfont\bfseries, text=accentdk]above:Stage 1: two retrievals side by side, then fusion}] {};
-  \node[draw=accent, dashed, rounded corners, inner sep=3mm,
+        label={[font=\fontsize{10}{12}\selectfont\bfseries, text=accentdk]above:Stage 1: two retrievals side by side, then fusion}] {};
+  \node[draw=accentdk, very thick, dashed, rounded corners, inner sep=3mm,
         fit=(rerank),
-        label={[font=\fontsize{9}{11}\selectfont\bfseries, text=accentdk]above:Stage 2: rerank}] {};
+        label={[font=\fontsize{10}{12}\selectfont\bfseries, text=accentdk]above:Stage 2: rerank}] {};
 \end{tikzpicture}}
 \vspace{3mm}
 
 \raggedright
-\callout{\textbf{Example:} ``same brand but cheaper, around 49k'' $\to$ extractor:
-brand $=$ X, price $=$ 49{,}000 VND $\to$ all brand-X products, closest to 49k first
-$\to$ placed above the CLIP list $\to$ VLM reranks the top 20. With no brand named,
-the output is just the CLIP list, reranked.}
+\callout{\textbf{Illustrative example:} ``a Brand X cleanser, around 49k'' $\to$ Haiku extracts
+brand $=$ X, price $=$ 49{,}000 VND $\to$ Brand X products (reference excluded), closest to
+49k first $\to$ placed above the CLIP hits $\to$ Qwen reranks the top 20. If the request
+names no brand, the metadata branch abstains and the output is the CLIP list, reranked.}
 }
 
 \end{columns}
@@ -203,7 +203,7 @@ gap beneath it.}
 %% --------------------- COLUMN 2 ---------------------
 \column{0.34}
 
-\block{Finding 2 --- Metadata Lifts Recall; Price Does the Work}{
+\block{Finding 2 --- Metadata Lifts Dev Recall; Price Is Why}{
 Metadata-only ranking, gold fields, one term at a time (Dev, nDCG@10):
 \vspace{3mm}
 \begin{center}
@@ -284,7 +284,7 @@ Run4 & SEARLE-Phi $\to$ Qwen-32B              & 0.625 & 0.606 \\
 \bottomrule
 \end{tabular}}
 \end{center}
-{\small nDCG on 20 topics, pooled human judgments. BU = symbolic brand-union.\par}
+nDCG on 20 topics, pooled human judgments. BU = brand-union.\par
 \vspace{2mm}
 \begin{itemize}
   \item \textbf{3rd of 5 teams} (15 runs) at both cutoffs. At nDCG@10 the
@@ -316,8 +316,9 @@ candidates), so metadata's own effect is shown on Dev.}
 
 \block{Limitations}{
 \begin{itemize}
-  \item The extractor is text-only: ``same brand'' without naming it
-        $\Rightarrow$ abstain. Looking up the reference product's brand is future work.
+  \item The extractor sees only the request text: for an unnamed ``same brand''
+        request the metadata branch abstains; resolving it needs a lookup of the
+        reference product's brand.
   \item Extraction accuracy measured on templated Dev queries only.
   \item Dev is synthetic; the proxy judge is uncalibrated and $n{=}20$.
 \end{itemize}
