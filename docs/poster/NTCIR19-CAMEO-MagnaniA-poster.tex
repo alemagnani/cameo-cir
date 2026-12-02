@@ -36,6 +36,8 @@
   {\Large \textbf{Alessandro Magnani} \;$\cdot$\; Independent \;$\cdot$\; Team \textbf{retrank} \;$\cdot$\; ale.magnani@gmail.com\par}
   \vspace{4mm}
   {\large NTCIR-19 CAMEO --- Composed Image Retrieval (CIR) Subtask \quad$\cdot$\quad Tokyo, December 2026\par}
+  \vspace{10mm}
+  {\Large\bfseries Main finding: the candidate pool is the bottleneck; product metadata, especially price, gets more right answers into it.\par}
 }
 
 \begin{document}
@@ -66,66 +68,50 @@ that our visual-only component does not consume directly.}
 \column{0.66}
 
 \block{Approach: a Two-Stage Pipeline}{
-\centering
-\resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[
-  font=\fontsize{9}{11}\selectfont,
-  box/.style={draw=accent, thick, rounded corners, align=center, minimum height=11mm,
-              text width=3.2cm, inner sep=3pt, fill=accent!6},
-  io/.style={draw=black!60, thick, rounded corners, align=center, minimum height=11mm,
-             text width=2.0cm, inner sep=3pt, fill=black!6},
-  op/.style={draw=accentdk, thick, rounded corners, align=center, minimum height=11mm,
-             text width=1.6cm, inner sep=3pt, fill=accent!18},
-  arr/.style={-{Latex[length=2mm]}, semithick},
-]
-  \node[io] (img) {Reference image};
-  \node[io, below=7mm of img] (txt) {Modification text (VN\,$\to$\,EN)};
-  \node[box, right=11mm of img] (visual)
-        {\textbf{Visual:} CLIP ViT-bigG-14 composition + name fusion};
-  \node[box, right=11mm of txt] (meta)
-        {\textbf{Metadata:} LLM attribute extractor $\to$ brand / price / format match};
-  \node[op] (fuse) at ($(visual.east)!0.5!(meta.east) + (2.1cm,0)$) {Metadata-first fusion};
-  \node[box, right=8mm of fuse, text width=2.0cm] (pool) {Candidate pool};
-  \node[box, right=11mm of pool, text width=2.8cm] (rerank)
-        {\textbf{Local VLM} listwise rerank of top-$K$ (Qwen2.5-VL-72B)};
-  \node[io, right=8mm of rerank] (out) {Ranked products};
-  \draw[arr] (img) -- (visual);
-  \draw[arr] (txt) -- (visual);
-  \draw[arr] (txt) -- (meta);
-  \draw[arr] (visual.east) -- (fuse.north west);
-  \draw[arr] (meta.east) -- (fuse.south west);
-  \draw[arr] (fuse) -- (pool);
-  \draw[arr] (pool) -- (rerank);
-  \draw[arr] (rerank) -- (out);
-  \node[draw=accent, dashed, rounded corners, inner sep=3.5mm,
-        fit=(visual)(meta)(fuse)(pool),
-        label={[font=\fontsize{9}{11}\selectfont\bfseries, text=accentdk]above:Stage 1: Retrieval}] {};
-  \node[draw=accent, dashed, rounded corners, inner sep=3mm,
-        fit=(rerank),
-        label={[font=\fontsize{9}{11}\selectfont\bfseries, text=accentdk]above:Stage 2: Rerank}] {};
-\end{tikzpicture}}
+
 \vspace{4mm}
 
 \raggedright
-\begin{minipage}[t]{0.49\linewidth}
+\textbf{Stage 1} runs \textbf{two retrievals side by side}, (1) and (2), then merges them in (3);
+it is not an embedding search with a filter. \textbf{Stage 2} reranks the top 20.
+\vspace{3mm}
+
+\begin{minipage}[t]{0.32\linewidth}
+\textbf{\color{accentdk}(1) Embedding retrieval}
 \begin{itemize}
-  \item \textbf{Visual branch:} training-free composition
-        $q=\mathrm{norm}(\hat e_\text{img}+\hat e_\text{txt})$; each product
-        vector fuses its image and product-name embeddings ($a{=}0.2$).
-        Exhaustive search, no ANN.
-  \item \textbf{Fusion:} metadata hits first, then the visual list.
+  \item Training-free CLIP ViT-bigG composition
+        $q=\mathrm{norm}(\hat e_\text{img}+\hat e_\text{txt})$.
+  \item Each product vector fuses its image and name embeddings ($a{=}0.2$).
+  \item Cosine over \emph{all} 4{,}086 products; no filter, no ANN.
 \end{itemize}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}
+\begin{minipage}[t]{0.32\linewidth}
+\textbf{\color{accentdk}(2) Metadata retrieval}
 \begin{itemize}
-  \item \textbf{Metadata branch:} an LLM (Claude Haiku) reads the request text
-        and extracts the target brand, price, format, claim. Brand-matched
-        products are scored by format/claim keyword hits $+$ Gaussian price
-        proximity ($\sigma{=}0.4$); \emph{abstains} if no confident brand.
-  \item \textbf{Stage 2:} a local open-weight VLM (vLLM) reorders the top-$K$
-        ($K{=}20$) against the reference image $+$ request.
+  \item An LLM (Claude Haiku) reads \emph{only the request text} (not the
+        image) and writes the target brand, price (VND), format, claim.
+  \item The \textbf{catalogue's own brand and price fields} do the rest: keep
+        products of that \textbf{brand}; score by Gaussian \textbf{price}
+        closeness ($\sigma{=}0.4$) $+$ format/claim keyword hits.
+  \item No confident brand $\Rightarrow$ \emph{abstain} (returns nothing).
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\textbf{\color{accentdk}(3) Fuse, then rerank}
+\begin{itemize}
+  \item Metadata hits go \textbf{first}, then the embedding list
+        (duplicates removed).
+  \item A local open-weight VLM (Qwen2.5-VL-72B, vLLM) reorders the top
+        $K{=}20$ against the reference image $+$ request.
+  \item All models used as released; no CIR training.
 \end{itemize}
 \end{minipage}
+\vspace{3mm}
+
+\callout{\textbf{Example:} ``same brand but cheaper, around 49k'' $\to$ extractor:
+brand $=$ X, price $=$ 49{,}000 VND $\to$ all brand-X products, closest to 49k first
+$\to$ placed above the CLIP list $\to$ VLM reranks the top 20. With no brand named,
+the output is just the CLIP list, reranked (the extractor cannot read the brand off the image).}
 }
 
 \end{columns}
@@ -197,7 +183,7 @@ gap beneath it.}
 %% --------------------- COLUMN 2 ---------------------
 \column{0.34}
 
-\block{Finding 2 --- Price Carries the Metadata Gain}{
+\block{Finding 2 --- Metadata Lifts Recall; Price Does the Work}{
 Metadata-only ranking, gold fields, one term at a time (Dev, nDCG@10):
 \vspace{3mm}
 \begin{center}
@@ -215,9 +201,8 @@ all four terms           & 0.211 \\
 \vspace{2mm}
 \begin{itemize}
   \item Price carries almost all the gain; format/claim bonuses are net noise.
-  \item LLM extraction is lossless on the templated price rules, but was not
-        validated on natural official queries; overall Dev 0.131 (extracted)
-        vs.\ 0.211 (gold).
+  \item Extracted vs.\ gold fields: 0.131 vs.\ 0.211; lossless on the price
+        rules; not validated on natural queries.
   \item \textbf{Complementary, not universal:} on the full 2{,}083-query Dev
         set (79\% free-form) fusion is roughly neutral (0.115 vs.\ 0.119).
 \end{itemize}
@@ -240,18 +225,25 @@ Pixtral-Large     & local & 0.869 \\
 \end{center}
 \vspace{2mm}
 Three of four local models score above the API, but the gaps are within proxy
-noise. Local serving also made a 21-configuration LLM-guided
-configuration search practical.
+noise.
 }
 
-\block{Implementation}{
+\block{Where It Still Fails}{
+Metadata-fused Stage-1 per rule (Dev nDCG@10):
+\vspace{2mm}
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+cheaper & pricier & format & claim & brand swap \\ \midrule
+0.293 & 0.362 & 0.234 & 0.173 & \textbf{0.117} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2mm}
 \begin{itemize}
-  \item open\_clip ViT-bigG/14 (\texttt{laion2b\_s39b\_b160k}); corpus
-        embeddings cached; exhaustive cosine search.
-  \item Extractor: Claude Haiku, per-query cached. Rerankers: vLLM on rented
-        dual-A100 hosts.
-  \item All encoders and VLMs used as released (no CIR training); only
-        composition/fusion settings were selected on Dev.
+  \item \textbf{Brand swap} is the weakest rule, gated by brand-name resolution.
+  \item \textbf{Official price-band topics} (Run1): 0.586 vs.\ 0.870 nDCG@10
+        (11 vs.\ 9). Recall is not lower: an \emph{ordering} gap; descriptive.
 \end{itemize}
 }
 
@@ -289,25 +281,6 @@ contrasts swap the whole Stage-1 family (Run5's brand-union added no official
 candidates), so metadata's own effect is shown on Dev.}
 }
 
-\block{Where It Still Fails}{
-Metadata-fused Stage-1 per rule (Dev, nDCG@10, extracted fields):
-\vspace{2mm}
-\begin{center}
-\begin{tabular}{@{}ccccc@{}}
-\toprule
-cheaper & pricier & format & claim & brand swap \\ \midrule
-0.293 & 0.362 & 0.234 & 0.173 & \textbf{0.117} \\
-\bottomrule
-\end{tabular}
-\end{center}
-\vspace{2mm}
-\begin{itemize}
-  \item \textbf{Brand swap} is the weakest rule, gated by brand-name resolution.
-  \item \textbf{Official price-band topics} (Run1): 0.586 vs.\ 0.870 nDCG@10
-        (11 vs.\ 9). Recall is not lower: an \emph{ordering} gap; descriptive.
-\end{itemize}
-}
-
 \block{Takeaways}{
 \begin{itemize}
   \item \textbf{Recall, not reranking,} caps CIR on a structured e-commerce
@@ -318,6 +291,15 @@ cheaper & pricier & format & claim & brand swap \\ \midrule
         API reranker.
   \item \textbf{Next:} brand resolution; re-audit metadata-pool reranking;
         validate extraction on natural queries.
+\end{itemize}
+}
+
+\block{Limitations}{
+\begin{itemize}
+  \item The extractor is text-only: ``same brand'' without naming it
+        $\Rightarrow$ abstain. Looking up the reference product's brand is future work.
+  \item Extraction accuracy measured on templated Dev queries only.
+  \item Dev is synthetic; the proxy judge is uncalibrated and $n{=}20$.
 \end{itemize}
 }
 
