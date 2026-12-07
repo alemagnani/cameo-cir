@@ -1,5 +1,7 @@
 # CAMEO-CIR — Experiment Log
 
+**NTCIR-19 presentation material (paper, poster, slides, prep book): see [docs/MATERIALS.md](docs/MATERIALS.md).**
+
 Composed Image Retrieval for the **NTCIR-19 CAMEO** subtask. This README is the
 running log of the task, the data, candidate approaches, design decisions,
 experiments, and results. Code-level details belong in the source; the *why*

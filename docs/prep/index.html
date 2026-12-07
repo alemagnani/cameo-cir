@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>.dl a.btn{display:inline-block;margin:4px 8px 4px 0;padding:8px 12px;border:1px solid currentColor;border-radius:6px;text-decoration:none}</style>
+</head><body>
+<title>CAMEO Prep Book</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,650&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a reference book for one talk + one poster. Sticky chapter strip on top,
+   single readable column, data tables in their own scroll boxes, "say this" blocks as scripts. */
+:root{
+  --bg:#f3f5f6; --card:#ffffff; --ink:#14232b; --soft:#3f525c; --muted:#6b7d86; --rule:#d5dde1;
+  --accent:#0d6b63; --accent-bg:#e3f1ef; --warn:#8a3b12; --warn-bg:#fbefe6; --say:#1d3d6b; --say-bg:#e8eef8;
+  --display:"Literata",Georgia,"Times New Roman",serif;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1619; --card:#172126; --ink:#e3ecef; --soft:#b2c3ca; --muted:#8599a2; --rule:#2a3a41;
+  --accent:#5cc8b8; --accent-bg:#13302d; --warn:#f0a77c; --warn-bg:#2f1d12; --say:#a9c4ef; --say-bg:#18253a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1619; --card:#172126; --ink:#e3ecef; --soft:#b2c3ca; --muted:#8599a2; --rule:#2a3a41;
+  --accent:#5cc8b8; --accent-bg:#13302d; --warn:#f0a77c; --warn-bg:#2f1d12; --say:#a9c4ef; --say-bg:#18253a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 64px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--rule)}
+nav .in{display:flex;gap:6px;overflow-x:auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));scrollbar-width:none;max-width:760px;margin:0 auto}
+nav a{flex:none;font:600 13px var(--sans);color:var(--soft);text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid var(--rule)}
+nav a:focus-visible,nav a:hover{color:var(--accent);border-color:var(--accent)}
+header{padding-block:28px 8px}
+.eyebrow{font:600 12px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+h1{font:650 clamp(28px,6vw,40px)/1.15 var(--display);margin:6px 0 10px;text-wrap:balance}
+h2{font:650 26px/1.25 var(--display);margin:56px 0 12px;text-wrap:balance;scroll-margin-top:70px}
+h3{font:650 18px/1.35 var(--sans);margin:28px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:4px 0}
+.lede{font-size:18px;color:var(--soft)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.meta div{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.meta b{display:block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta span{font:600 15px var(--sans)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.92em}
+.say{background:var(--say-bg);border-radius:8px;padding:14px 16px;margin:12px 0}
+.say .lbl{display:flex;justify-content:space-between;gap:8px;font:600 12px var(--mono);color:var(--say);margin-bottom:6px;flex-wrap:wrap}
+.say p:last-child{margin:0}
+.note{background:var(--accent-bg);border-radius:8px;padding:12px 16px;margin:14px 0}
+.warn{background:var(--warn-bg);border-radius:8px;padding:12px 16px;margin:14px 0}
+.warn strong{color:var(--warn)}
+.tbl{overflow-x:auto;margin:12px 0 16px;background:var(--card);border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:12.5px}
+tr:last-child td{border-bottom:none}
+td.n,th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+tr.hi td{font-weight:700;color:var(--accent)}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px;margin:18px 0}
+.step .k{font:600 13px var(--mono);color:var(--accent);padding-top:3px}
+.step>div{min-width:0}
+.step h4{font:600 16px var(--sans);margin:0 0 4px}
+.why{color:var(--soft)}
+.tag{display:inline-block;font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;padding:1px 7px;border-radius:4px;background:var(--accent-bg);color:var(--accent);margin-left:4px;vertical-align:2px}
+.tag.bg{background:var(--warn-bg);color:var(--warn)}
+figure{margin:14px 0}
+figure img{display:block;width:100%;border:1px solid var(--rule);border-radius:6px;background:#fff}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.slides{display:grid;gap:14px}
+details{background:var(--card);border:1px solid var(--rule);border-radius:8px;margin:8px 0}
+summary{cursor:pointer;padding:11px 14px;font-weight:600}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details>div{padding:0 14px 12px;color:var(--soft)}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:600 14px var(--sans);color:var(--card);background:var(--accent);border:0;border-radius:6px;padding:9px 14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.links a{color:var(--accent);word-break:break-all}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em}
+.formula{font-family:var(--mono);font-size:14px;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:10px 0}
+#dlmsg{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<nav aria-label="Chapters"><div class="in">
+  <a href="#now">Logistics</a><a href="#poster">Poster</a><a href="#problem">Problem</a><a href="#data">Data</a><a href="#metrics">Metrics</a><a href="#method">Method</a><a href="#models">Models &amp; training</a><a href="#example">Example</a><a href="#steps">What we did</a><a href="#results">Results</a><a href="#talk">Talk script</a><a href="#postertalk">At the poster</a><a href="#qa">Q&amp;A</a><a href="#dont">Don't say</a><a href="#related">Related</a><a href="#glossary">Glossary</a><a href="#files">Files</a>
+</div></nav>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">NTCIR-19 · CAMEO · Composed Image Retrieval · team retrank</div>
+  <h1>CAMEO prep book</h1>
+  <p class="lede">Everything for the talk and the poster in one place: the task, the data, the metrics, each step of what we did, what to say, and how to answer questions. Every number here is from the submitted paper unless it is tagged <span class="tag bg">verify</span> or <span class="tag bg">background</span>.</p>
+  <div class="meta">
+    <div><b>Best run</b><span class="num">0.740 / 0.714</span></div>
+    <div><b>Rank</b><span>3rd of 5 teams</span></div>
+    <div><b>Talk</b><span>6 min + 2 min Q&amp;A</span></div>
+    <div><b>Poster</b><span>A0 portrait</span></div>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<h2 id="now">Logistics and open items</h2>
+<div class="tbl"><table>
+<tr><th>What</th><th>When / where</th><th>Status</th></tr>
+<tr><td>Poster session (CAMEO + R2C2)</td><td>Tue 8 Dec, 12:30–14:00, 3F Cafeteria <span class="tag bg">verify</span></td><td>Print A0 or confirm organizers print it</td></tr>
+<tr><td>CAMEO talk</td><td>Wed 9 Dec, 11:16, hybrid session <span class="tag bg">verify</span></td><td>8 min slot: 6 talk + 2 Q&amp;A</td></tr>
+<tr><td>Poster upload</td><td>Deadline was 27 Nov (AoE), <a href="https://forms.gle/nqv8jNeEYjB3nnMG8">upload form</a></td><td>Confirm the receipt. The poster wording changed on 1 Dec (see below).</td></tr>
+<tr><td>Slides upload</td><td>≥24 h before the session, via “Edit response” on the CAMEO attendance form</td><td>Not uploaded yet</td></tr>
+</table></div>
+<div class="warn"><strong>Poster changed after the deadline.</strong> On 1 Dec the wording was tightened after the Codex review (no numbers changed). If you already uploaded, the organizers hold the earlier wording. Options: email <code>ntc19-poster@nii.ac.jp</code> asking to replace it, or just print the new version.</div>
+<p>Dates and room come from the R2C2 rehearsal pack and the program page; check them against the <a href="https://research.nii.ac.jp/ntcir/ntcir-19/program20261016.html">official program</a>.</p>
+<p><b>Bring:</b> slides PDF on the laptop, on a USB stick and in your email; a presenter timer; this page on your phone.</p>
+
+<!-- ============================================================ -->
+<h2 id="poster">The poster</h2>
+<div class="note">The poster no longer mentions cost anywhere (2 Dec). If a visitor asks about cost at the poster, answer briefly from the Q&amp;A, but don't lead with it.</div>
+<p>Tap the image to open it full size and pinch to zoom. File: <code>NTCIR19-CAMEO-MagnaniA-poster.pdf</code>, one page, A0 portrait, fonts embedded.</p>
+<figure><a href="poster-1.png" target="_blank" rel="noopener"><img src="poster-1.png" alt="The A0 poster: Metadata-Grounded Composed Image Retrieval for Vietnamese E-commerce" loading="lazy"></a>
+<figcaption>Layout: main-finding banner under the title · The Task · Approach (pipeline diagram: CLIP retrieval and Haiku + catalogue lookup side by side, fusion, VLM rerank; worked example) · Three Evaluation Regimes · Finding 1 Recall · Finding 2 Metadata lifts recall, price does the work · Finding 3 Local rerankers · Official Results · What Did Not Work · Where It Still Fails · Takeaways · Limitations.</figcaption></figure>
+<div class="dl"><a class="btn" href="../paper/ntcir19_cameo_retrank.pdf">Paper PDF</a><a class="btn" href="../poster/NTCIR19-CAMEO-MagnaniA-poster.pdf">Poster PDF</a><a class="btn" href="../slides/retrank_cameo_slides.pdf">Slides PDF</a><a class="btn" href="../rehearsal/rehearsal_packet.pdf">Rehearsal packet PDF</a></div>
+<p id="dlmsg" aria-live="polite"></p>
+
+<!-- ============================================================ -->
+<h2 id="problem">The problem</h2>
+<h3>What CAMEO is</h3>
+<p>NTCIR-19 CAMEO is a pilot task on multimodal e-commerce. We took part in its <b>Composed Image Retrieval (CIR)</b> subtask. In CIR, the query is a <b>reference image</b> plus a <b>natural-language modification</b> that says how the wanted product differs from the reference. The system returns a ranked list from a fixed catalogue.</p>
+<h3>What a query looks like</h3>
+<ul>
+  <li>A reference product (its image), for example a foaming cleanser.</li>
+  <li>A Vietnamese shopper request, with an English translation, for example <i>“the same product but cheaper”</i>, <i>“a gel cleanser from brand X”</i>, <i>“something for sensitive skin”</i>.</li>
+  <li>Output: a ranked list of corpus products (image filenames plus a parallel list of product ids, in the official JSON format).</li>
+</ul>
+<h3>Why this one is unusual</h3>
+<p>Classic CIR benchmarks (fashion, everyday scenes) ask for visual changes: “make it red”, “add a dog”. Here many requests are about <b>price, brand or format</b>. Those are structured fields in the product record. Numeric price in particular is not something our visual-only component consumes, so a purely visual system has little to grab onto for “cheaper”. That observation drives the whole paper.</p>
+<h3>Rules that shaped what we could do</h3>
+<ul>
+  <li><b>20 official queries</b> and <b>no relevance labels before submission</b>. We could not measure anything on the real queries before submitting.</li>
+  <li>Up to <b>5 runs</b> per subtask.</li>
+  <li>Runs were pooled across all teams and judged by humans afterwards. Judgments were released on <span class="num">2026-08-17</span>.</li>
+  <li>Participation: <b>5 teams, 15 CIR runs</b>.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="data">The data</h2>
+<h3>Corpus</h3>
+<div class="tbl"><table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Products</td><td><span class="num">4,086</span> Vietnamese skincare products: cleansers, toners, sunscreens and more</td></tr>
+<tr><td>Source</td><td>ViEcomRec dataset (originally <span class="num">2,244</span> face cleansers crawled from a Vietnamese e-commerce platform, with attributes extracted from descriptions), extended to more skincare categories by the organizers</td></tr>
+<tr><td>Reviews / users</td><td><span class="num">387,034</span> reviews from <span class="num">318,500</span> users</td></tr>
+<tr><td>Fields per product</td><td>image (some are short videos; we take the first frame), <code>brand</code>, numeric <code>price</code> in VND, translated <code>name</code> and <code>description</code></td></tr>
+<tr><td>Who uses what</td><td>The visual encoders see the image (and, with name fusion, the name). Price and description are used only by the metadata retriever.</td></tr>
+</table></div>
+<div class="warn"><strong>Say “4,086 skincare products from a Vietnamese e-commerce platform”.</strong> Not “4,075 face cleansers” (old description), and do not name the platform.</div>
+
+<h3>Our development set (Dev)</h3>
+<p>The official set was tiny and unlabeled, so we built our own development set where the right answer is known by construction. Each templated rule starts from a reference product, writes a request, and designates exactly one corpus product as the answer.</p>
+<div class="tbl"><table>
+<tr><th>Rule</th><th>What the request asks</th><th class="n">Queries</th></tr>
+<tr><td><code>cheaper</code></td><td>same brand, the nearest product at a lower price</td><td class="n">20</td></tr>
+<tr><td><code>pricier_same_brand</code></td><td>same brand, the nearest product at a higher price</td><td class="n">20</td></tr>
+<tr><td><code>format_swap</code></td><td>change the format (gel, foam, cream, oil, micellar…), keep the rest</td><td class="n">150</td></tr>
+<tr><td><code>brand_swap</code></td><td>change the brand, keep the rest</td><td class="n">89</td></tr>
+<tr><td><code>claim_swap</code></td><td>change the advertised benefit (brightening, anti-aging, acne, hydrating, sensitive…)</td><td class="n">150</td></tr>
+<tr class="hi"><td>Dev-429</td><td>all templated queries</td><td class="n">429</td></tr>
+</table></div>
+<ul>
+  <li>Reference products are sampled so a valid target exists (for example a cheaper same-brand product must exist). Price ties are broken by nearest price.</li>
+  <li>To test natural language, Claude Sonnet paraphrased requests into free-form text (cost about <span class="num">$40</span>): three splits of about 400 / 646 / 608, two of them held out. Templated plus free-form gives <span class="num">2,083</span> queries (79% free-form).</li>
+  <li>Dev is used only for development. We never tuned on the official queries.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="metrics">The metrics and the three scoreboards</h2>
+<h3>Official metric: nDCG@5 and nDCG@10</h3>
+<p>Human assessors (three, on a three-point relevance scale) judge pooled results. nDCG rewards putting more relevant products higher, with a log discount by rank, and divides by the best possible ordering so a perfect list scores 1.</p>
+<div class="formula">DCG@k  = Σ_{i=1..k} gain(rel_i) / log2(i + 1)
+nDCG@k = DCG@k / ideal DCG@k        (1.0 = perfect top-k)</div>
+<p>Results are averaged over the 20 topics (macro average). With only 20 topics, differences of a couple of hundredths are not reliable.</p>
+
+<h3>Our metrics on Dev: Recall@k and nDCG@10 with one gold answer</h3>
+<ul>
+  <li><b>Recall@k</b> (R@20, R@50): share of queries whose single gold product is in the top k of Stage-1.</li>
+  <li><b>nDCG@10 with one gold answer</b>: 1/log2(rank+1) if the gold product is at rank ≤ 10, else 0. Harsh, because any other plausible product counts as wrong.</li>
+  <li><b>The oracle argument:</b> with one gold answer, the best a reranker can do by reordering a fixed pool of depth d is to put the gold item first, so <b>oracle nDCG@10 at depth d = R@d</b>. The deployed reranker sees the top 20, so its ceiling is R@20; R@50 describes the fuller pool.</li>
+</ul>
+
+<h3>Three regimes that cannot be compared</h3>
+<div class="tbl"><table>
+<tr><th>Regime</th><th>Ground truth</th><th>Used for</th><th>Typical scores</th></tr>
+<tr><td><b>Dev</b> (ours)</td><td>one exact synthetic answer per query</td><td>measuring Stage-1 recall; free, deterministic, harsh</td><td class="n">~0.05–0.26</td></tr>
+<tr><td><b>Official-20 proxy</b></td><td>cached Claude Sonnet vision judge, graded, over our own runs</td><td>sanity check on the real queries before results; lenient, 20 queries, one pass, uncalibrated</td><td class="n">~0.9</td></tr>
+<tr><td><b>Official</b></td><td>pooled human judgments, 3-point</td><td>the score that counts; released after submission</td><td class="n">0.61–0.74</td></tr>
+</table></div>
+<p>The gap between Dev and proxy is a property of the metric, not the system. We trusted a conclusion only when Dev and proxy agreed in direction.</p>
+<p><b>Validity threats we state:</b> (1) self-generation bias: Dev answers reflect the generator's idea of the right product; (2) the proxy judge is one model, uncalibrated against humans, run once, on 20 queries, so gaps of a few points are noise.</p>
+
+<!-- ============================================================ -->
+<h2 id="method">The final system</h2>
+<p>Two stages. Stage 1 builds a candidate list from two branches and fuses them. Stage 2 reorders the top 20 with a vision-language model.</p>
+
+<h3>Stage 1a: visual branch (training-free composition)</h3>
+<div class="formula">q      = normalize( w_img · ê_img + w_txt · ê_txt )      w_img = w_txt = 1
+ṽ_p    = normalize( a · n_p + (1 − a) · v_p )            a = 0.2 (name fusion)
+score  = cos(q, ṽ_p)</div>
+<ul>
+  <li>ê_img, ê_txt: CLIP ViT-bigG-14 embeddings (open_clip, <code>laion2b_s39b_b160k</code>) of the reference image and the English request.</li>
+  <li>v_p, n_p: each product's image embedding and product-name text embedding. Name fusion lets brand or format words in the request match the product name.</li>
+  <li>Exhaustive search over all 4,086 products (no approximate index, so no recall lost to ANN). The reference product is excluded.</li>
+  <li>For <code>brand_swap</code>: <b>symbolic brand-union</b> adds products of the named target brand to the pool. This alone raised brand-swap recall about <span class="num">7.5×</span>.</li>
+</ul>
+
+<h3>Stage 1b: metadata branch</h3>
+<p><b>Step 1, extraction.</b> A small LLM (Claude Haiku) reads only the request text (not the image, product id or corpus) and returns the target's brand, price in VND (“around 49k” → 49,000), and optional format and claim keywords.</p>
+<p><b>Step 2, symbolic scoring.</b> B = products whose normalized brand matches (exact after lowercasing and stripping punctuation; fuzzy fallback: substring either way or similarity ratio &gt; 0.85).</p>
+<div class="formula">s(p) = 1 (brand) + 2·[format keyword hit] + 2·[claim keyword hit] + g(p)
+g(p) = exp(−ρ² / 2σ²),  ρ = |price_p − price_t| / max(price_t, 1),  σ = 0.4
+       (0 if either price is missing)</div>
+<ul>
+  <li>A keyword hit: the extracted phrase expands via a fixed dictionary (e.g. micellar → micellar, makeup, cleansing water); any expansion found in the product's translated name or description counts.</li>
+  <li><b>Abstain</b> when there is no confident brand or |B| &gt; 200 (a brand string so generic it would select a large slice of the corpus). Then the system uses the visual ranking only.</li>
+  <li>Because B is defined by brand, price, format and claim only rank <i>within</i> the brand-matched set.</li>
+</ul>
+<h3>Stage 1c: metadata-priority fusion</h3>
+<div class="formula">fuse(M, V) = [ M  ‖  (V \ M) ]  truncated to K</div>
+<p>All metadata hits first, in their own order, then the visual list without duplicates. If M is empty, this is just the visual list. We order rather than blend scores because a brand/price match is more trustworthy than a visual neighbour, and the two score scales are not comparable.</p>
+<h3>Stage 2: listwise VLM rerank</h3>
+<ul>
+  <li>The VLM gets the reference image, the request and the top K=20 candidate images (each tagged with its id) and returns the ids in a new order. The reranked head is spliced back over the Stage-1 tail.</li>
+  <li>Listwise means one call ranks all candidates jointly: the model compares them against each other, and it costs one generation per query.</li>
+  <li>Primary run uses Qwen2.5-VL-72B served locally with vLLM on rented dual-A100 hosts.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="models">Every model: off the shelf or trained?</h2>
+<div class="note"><b>Short answer: we trained no model weights.</b> Every encoder and every LLM/VLM was used as released by its authors, frozen. What we did choose on data were a handful of settings (composition and fusion weights, whether to use brand-union, the reranker and its depth K), picked on our synthetic Dev-429 set. The task's human relevance labels never existed before submission and were used only for analysis afterwards.</div>
+<p>Where a row says “pretrained by its authors”, that training was done by the people who released the model, not by us. It is listed so you can answer “what was it trained on?”.</p>
+
+<h3>Stage 1 encoders</h3>
+<div class="tbl"><table>
+<tr><th>Model</th><th>Role</th><th>Off the shelf or trained by us?</th><th>Data and labels behind it</th></tr>
+<tr><td>CLIP ViT-L/14 (OpenAI) + SEARLE Φ network</td><td>SEARLE-Phi baseline; the pool used by Runs 2–4</td><td><b>Off the shelf.</b> Loaded the released SEARLE checkpoint via the authors' torch.hub entry. Frozen.</td><td>Φ was pretrained by the SEARLE authors on 100K <b>unlabeled</b> ImageNet1K test images, by distilling pseudo-word tokens from optimization-based textual inversion. No CIR triplets, no labels (SEARLE paper). CLIP itself: OpenAI's contrastive image–text pretraining.</td></tr>
+<tr><td>SEARLE-OTI</td><td>Stage-1 variant in the backbone sweep (R@20 0.142)</td><td><b>No model trained.</b> We ran SEARLE's optimization-based textual inversion ourselves on a GPU: for each corpus image, a pseudo-word token is optimized against frozen CLIP. <span class="tag bg">background</span></td><td>Input: our corpus product images only. No labels, no queries. Regularized with SEARLE's GPT-Neo generated phrases and its concept vocabulary (SEARLE's released recipe). 350 optimization steps per image. <span class="tag bg">background</span></td></tr>
+<tr><td>open_clip ViT-H/14 <code>laion2b_s32b_b79k</code></td><td>Visual composition (sweep)</td><td><b>Off the shelf</b>, frozen</td><td>Contrastive pretraining by the open_clip/LAION team on LAION-2B web image–alt-text pairs. No task labels.</td></tr>
+<tr class="hi"><td>open_clip ViT-bigG/14 <code>laion2b_s39b_b160k</code></td><td>Visual branch of the final system (Runs 1, 5)</td><td><b>Off the shelf</b>, frozen</td><td>Same: LAION-2B image–text pairs, released weights.</td></tr>
+<tr><td>EVA02-L</td><td>Visual composition (sweep)</td><td><b>Off the shelf</b>, frozen</td><td>Released pretrained CLIP-style weights. No task labels.</td></tr>
+<tr><td>MagicLens</td><td>Attempted Stage-1 encoder</td><td>Weights obtained, <b>never ran</b> (environment blocked)</td><td>For reference: its authors trained it on 36.7M (query image, instruction, target image) triplets mined from the web (MagicLens paper). Not part of any result.</td></tr>
+</table></div>
+
+<h3>Our own Stage-1 logic (no learned parameters)</h3>
+<div class="tbl"><table>
+<tr><th>Component</th><th>Parameters</th><th>How they were set</th><th>Labels used</th></tr>
+<tr><td>Composition q = normalize(w_img·ê_img + w_txt·ê_txt)</td><td>w_img = w_txt = 1</td><td>Chosen on Dev; the automated search did not improve on equal weights</td><td>Dev-429 synthetic gold answers, used only to pick the setting</td></tr>
+<tr><td>Name fusion</td><td>a = 0.2</td><td>Chosen on Dev; near-negligible effect around 0.2, high a hurt</td><td>Dev-429 synthetic gold</td></tr>
+<tr><td>Symbolic brand-union</td><td>on / off</td><td>Rule; switched on after it raised brand-swap recall ~7.5× on Dev</td><td>Dev-429 synthetic gold</td></tr>
+<tr><td>Brand matching</td><td>exact after normalizing; fuzzy ratio &gt; 0.85; abstain if |B| &gt; 200</td><td>Fixed heuristics, set by hand</td><td>None</td></tr>
+<tr><td>Metadata score</td><td>weights 1 / 2 / 2; Gaussian σ = 0.4</td><td>Fixed by hand, not fitted</td><td>None. The ablation that showed price matters was run afterwards on Dev with gold fields.</td></tr>
+<tr><td>Format/claim keyword dictionaries</td><td>e.g. micellar → micellar, makeup, cleansing water</td><td>Written by hand</td><td>None</td></tr>
+<tr><td>Fusion</td><td>metadata first, then visual</td><td>Design rule, no weights</td><td>None</td></tr>
+</table></div>
+
+<h3>LLMs and VLMs</h3>
+<div class="tbl"><table>
+<tr><th>Model</th><th>Role</th><th>Off the shelf or trained?</th><th>How it was used</th></tr>
+<tr><td>Claude Haiku (hosted API)</td><td>Query-attribute extractor (all metadata runs)</td><td><b>Off the shelf</b>, zero-shot</td><td>One prompt listing the four fields to return as JSON (brand, target price in VND, format, claim). No examples, no fine-tuning. Sees only the request text. Cached per query.</td></tr>
+<tr class="hi"><td>Qwen2.5-VL-72B-Instruct</td><td>Reranker for Run1, Run2</td><td><b>Off the shelf</b>, zero-shot</td><td>Released Hugging Face weights served with vLLM on dual A100s; greedy decoding (temperature 0) <span class="tag bg">background</span></td></tr>
+<tr><td>Qwen2.5-VL-32B-Instruct</td><td>Reranker for Run4, Run5</td><td><b>Off the shelf</b>, zero-shot</td><td>Same setup</td></tr>
+<tr><td>InternVL3-38B</td><td>Reranker for Run3</td><td><b>Off the shelf</b>, zero-shot</td><td>Same setup</td></tr>
+<tr><td>Pixtral-Large (FP8)</td><td>Reranker, proxy comparison only</td><td><b>Off the shelf</b>, zero-shot</td><td>Same setup; FP8-quantized release</td></tr>
+<tr><td>GLM-4.5V</td><td>Reranker candidate</td><td>Failed to load in vLLM</td><td>No result</td></tr>
+<tr><td>Claude Haiku (hosted API)</td><td>Early listwise reranker, the API baseline (0.872 proxy)</td><td><b>Off the shelf</b>, zero-shot</td><td>Same listwise task over the API</td></tr>
+<tr><td>Claude Sonnet</td><td>Official-20 proxy judge</td><td><b>Off the shelf</b>, prompted with a 0/1/2 rubric and three worked calibration examples (few-shot)</td><td>Vision judge: sees the request, reference and candidate (images plus name, brand, description). Cached, run once.</td></tr>
+<tr><td>Claude Sonnet</td><td>Writing free-form Dev paraphrases (~$40)</td><td><b>Off the shelf</b></td><td>Generated data only; not a component of any run</td></tr>
+</table></div>
+
+<h3>Which labels touched what</h3>
+<div class="tbl"><table>
+<tr><th>Label source</th><th>What it is</th><th>Used for</th><th>Never used for</th></tr>
+<tr><td>Dev-429 gold answers</td><td>One product per query, known by construction from our templates (synthetic)</td><td>Choosing settings and pipelines; the automated search's objective (Dev-429 nDCG@10); all Dev tables</td><td>Training any weights</td></tr>
+<tr><td>Dev gold structured fields</td><td>The brand / price / format / claim the template used</td><td>Grading the extractor (428/429, 40/40) and the gold-field ablation</td><td>The submitted runs (those used extracted fields)</td></tr>
+<tr><td>Proxy judge scores</td><td>LLM-graded 0/1/2 on our own runs over the 20 official queries</td><td>Direction checks; deciding to keep the reranker on Run1</td><td>Tuning parameters</td></tr>
+<tr><td>Official human judgments</td><td>Pooled, three assessors, 3-point scale; released 2026-08-17</td><td>Post-hoc analysis in the paper only</td><td>Anything before submission (they did not exist yet)</td></tr>
+</table></div>
+<div class="note"><b>How to say it in one line:</b> “Everything is pretrained and frozen. We trained nothing; we only chose a few fusion settings on a synthetic dev set where we know the answer by construction.”</div>
+
+<h3>What the prompts actually say <span class="tag bg">background</span></h3>
+<p>From the code, for answering detailed questions. Do not quote these as paper results.</p>
+<ul>
+  <li><b>Extractor:</b> “You extract structured search constraints from a shopping request… The user shows a reference product and asks for a DIFFERENT product. Extract the TARGET product's constraints.” It returns JSON with <code>brand</code>, <code>tgt_price</code> (integer VND, “around 49k” → 49000), <code>tgt_format</code>, <code>tgt_claim</code>, null when not stated.</li>
+  <li><b>Local reranker:</b> the model sees the reference image, the request, then the 20 candidate images labeled A, B, C… It is asked to rank them best first, where a better match keeps everything the request does not change and satisfies the change it asks for, and to reply with only the labels.</li>
+  <li><b>Proxy judge:</b> 0 = wrong product type or change not satisfied; 1 = right category, change only partly met; 2 = right type and change fully met. It replies with a single integer.</li>
+</ul>
+<div class="warn"><strong>One detail to know.</strong> The local-reranker prompt also lists each candidate's English product name next to its image, telling the model to prefer the image when the name is noisy. The paper describes the candidates as images tagged with ids. If someone asks exactly what the reranker saw, the accurate answer is: the reference image, the request, and each candidate's image with its English name.</div>
+
+<!-- ============================================================ -->
+<h2 id="example">One query through the pipeline</h2>
+<p>An <b>illustrative</b> walk-through with made-up products, to explain the mechanics. These are not results.</p>
+<ol>
+  <li><b>Input.</b> Reference image: a foaming cleanser from brand “Acme”. Request: “same brand but cheaper, around 49k”.</li>
+  <li><b>Visual branch.</b> bigG embeds the reference image and the English request, adds them, normalizes, and scores all corpus products by cosine against image+name vectors. Top of this list: visually similar foam cleansers, many from other brands and at any price.</li>
+  <li><b>Extractor.</b> Returns <code>{"brand": "Acme", "tgt_price": 49000, "tgt_format": null, "tgt_claim": null}</code>.</li>
+  <li><b>Brand gate.</b> B = all Acme products, say 30. Under 200, so the branch does not abstain.</li>
+  <li><b>Scoring.</b> Each Acme product gets 1 + Gaussian price bonus. A 50,000 VND product has ρ = 0.02, bonus ≈ 1.0; a 120,000 VND product has ρ ≈ 1.45, bonus ≈ 0.001. So near-49k Acme products rise to the top.</li>
+  <li><b>Fusion.</b> All 30 Acme products first in score order, then the visual list without them.</li>
+  <li><b>Rerank.</b> Qwen2.5-VL-72B sees the reference and the top 20 and reorders them. The other positions keep their Stage-1 order.</li>
+  <li><b>If the request were “something for sensitive skin”</b>, no brand is named, the metadata branch abstains, and the output is the visual list, reranked.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="related">Related work, in one line each</h2>
+<ul>
+  <li><b>Pic2Word</b> (zero-shot CIR): maps an image to a pseudo-word token, trained on unlabeled CC3M images with a cycle-contrastive loss. No triplets.</li>
+  <li><b>SEARLE</b> (zero-shot CIR): textual inversion network Φ distilled from per-image optimization (OTI) on 100K unlabeled ImageNet1K images. Our baseline.</li>
+  <li><b>MagicLens</b>: a purpose-built multimodal retriever trained on 36.7M web-mined (image, instruction, image) triplets. We attempted it; environment blocked.</li>
+  <li><b>UNION</b> (organizers' group): unifies CIR and sketch retrieval with a lightweight learned target representation. We asked a different question: how far metadata carries retrieval.</li>
+  <li><b>Qwen2.5-VL</b>: the instruction-tuned VLM family we used as the main reranker.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="glossary">Glossary</h2>
+<div class="tbl"><table>
+<tr><th>Term</th><th>Meaning here</th></tr>
+<tr><td>CIR</td><td>Composed image retrieval: query = reference image + text describing a change.</td></tr>
+<tr><td>Zero-shot / training-free</td><td>No training on CIR data; we use pretrained encoders as they are.</td></tr>
+<tr><td>Textual inversion</td><td>Turning an image into a pseudo-word token so it can be written into a text prompt (SEARLE, Pic2Word).</td></tr>
+<tr><td>OTI</td><td>Optimization-based textual inversion: find that token per image by gradient steps against frozen CLIP.</td></tr>
+<tr><td>Stage 1 / Stage 2</td><td>Candidate retrieval over the whole corpus / reordering the top K candidates.</td></tr>
+<tr><td>Listwise rerank</td><td>One model call orders all K candidates at once, instead of scoring each separately.</td></tr>
+<tr><td>Abstain</td><td>The metadata branch returns nothing and the visual list is used.</td></tr>
+<tr><td>Pooled judging</td><td>Assessors judge the union of all teams' top results; unjudged items count as not relevant.</td></tr>
+<tr><td>Oracle reranker</td><td>The best possible reordering of a fixed pool; with one gold answer its nDCG@10 equals recall at the pool depth.</td></tr>
+<tr><td>Jaccard</td><td>Overlap of two candidate sets (intersection over union); 1.00 = identical.</td></tr>
+<tr><td>Friedman test</td><td>Non-parametric test across several systems on the same topics; p ≈ 0.52 means no detectable difference among the three rerankers.</td></tr>
+<tr><td>RRF</td><td>Reciprocal-rank fusion: merging several rankings by summing 1/(k + rank).</td></tr>
+<tr><td>Win/tie/loss</td><td>Per-topic count of where one run beats, equals, or trails another.</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="steps">What we did, step by step</h2>
+<p>In order, with the reason for each step and what came out. Items tagged <span class="tag bg">background</span> are project history and are not in the paper: never present them as results.</p>
+
+<h3>Phase 1: framing (May 2026)</h3>
+<div class="step"><div class="k">01</div><div><h4>Read the CIR literature the organizers pointed to</h4><p>MagicLens, Pic2Word, SEARLE, UNION and others. <span class="why">Why: to know the zero-shot CIR options before choosing.</span> Decision: zero-shot, two-stage (retrieve, then rerank), with a training-free visual composition.</p></div></div>
+<div class="step"><div class="k">02</div><div><h4>Work in English</h4><p>Queries come with English translations, so we used English CLIP on the translated request. <span class="why">Why: cheapest path to strong encoders.</span></p></div></div>
+
+<h3>Phase 2: baseline and a way to measure (May–June)</h3>
+<div class="step"><div class="k">03</div><div><h4>SEARLE textual-inversion baseline</h4><p>CLIP ViT-L/14. <span class="why">Why: purpose-built for zero-shot CIR, light compute.</span> Result: Dev R@20 <span class="num">0.084</span>, R@50 <span class="num">0.154</span>. It became the weak reference pool used by Runs 2–4.</p></div></div>
+<div class="step"><div class="k">04</div><div><h4>Built Dev-429 and the 2,083-query set</h4><p><span class="why">Why: the 20 official queries had no labels, so recall could not be measured.</span> Five templated rules with one known answer each, plus LLM paraphrases.</p></div></div>
+<div class="step"><div class="k">05</div><div><h4>Built the Official-20 proxy judge</h4><p>Cached Claude Sonnet vision judge with graded scores. <span class="why">Why: the only quality signal on the real queries before results.</span> Weakness: lenient, uncalibrated, 20 queries; used only for direction.</p></div></div>
+
+<h3>Phase 3: attack recall with better encoders (June)</h3>
+<div class="step"><div class="k">06</div><div><h4>Stage-1 backbone sweep</h4><p><span class="why">Why: test whether recall was limited by the encoder.</span></p>
+<div class="tbl"><table><tr><th>Method (Dev-429, no rerank)</th><th class="n">R@20</th><th class="n">R@50</th></tr>
+<tr><td>SEARLE-Phi (CLIP ViT-L/14)</td><td class="n">0.084</td><td class="n">0.154</td></tr>
+<tr><td>SEARLE-OTI</td><td class="n">0.142</td><td class="n">0.212</td></tr>
+<tr><td>open_clip ViT-H/14 composition</td><td class="n">0.343</td><td class="n">0.415</td></tr>
+<tr><td>EVA02-L</td><td class="n">0.294</td><td class="n">0.364</td></tr>
+<tr class="hi"><td>ViT-bigG-14 + name fusion (best visual)</td><td class="n">0.359</td><td class="n">0.436</td></tr>
+</table></div>
+<p>Result: about 4× SEARLE at R@20, then the visual backbones we evaluated topped out at <span class="num">0.436</span> R@50.</p></div></div>
+<div class="step"><div class="k">07</div><div><h4>Name fusion</h4><p>Blend each product's image vector with its name embedding, a = 0.2. <span class="why">Why: let brand or format words match the product name.</span> Small help at low weight; a high weight hurt.</p></div></div>
+<div class="step"><div class="k">08</div><div><h4>Moved reranking to local open-weight VLMs</h4><p><span class="why">Why: hosted-API reranking cost about $11 per pass, was rate-limited and scaled with every experiment.</span> Served with vLLM on rented A100s. Three of four local models scored above the Haiku API on the proxy (table under Results). GLM-4.5V failed to load.</p></div></div>
+<div class="step"><div class="k">09</div><div><h4>Symbolic brand-union for brand-swap queries</h4><p><span class="why">Why: the purely visual pool rarely contained the different-brand target.</span> Brand-swap recall about 7.5×. Putting brand into the embedding instead was worse.</p></div></div>
+<div class="step"><div class="k">10</div><div><h4>Automated configuration search</h4><p>An LLM proposes a configuration, a GPU runs it and reports Dev-429 nDCG@10, repeat. 21 configurations, greedy, stopped when nothing improved. Best: bigG + brand-union + local VLM rerank at top-20; the name-fusion weight had almost no effect near 0.2; top-30 helped only brand_swap. <span class="why">Why it was possible: local reranking made each trial nearly free.</span> Selection and evaluation share Dev, so the best is optimistic.</p></div></div>
+<div class="step"><div class="k">11</div><div><h4>Dead ends</h4><p>RRF ensembling of CLIP backbones (no gain: the missing answers sit too deep in every list), rewriting the request into a richer caption (no gain), format/claim as hard filters (pool collapses to near-empty).</p></div></div>
+
+<h3>Phase 4: the new lever, metadata (June)</h3>
+<div class="step"><div class="k">12</div><div><h4>LLM attribute extractor</h4><p>Claude Haiku, text only, cached per query. On the 429 templated queries: brand matches gold in <span class="num">428/429</span>; price recovered in <span class="num">40/40</span> queries that state one (null otherwise); a format/claim value produced on <span class="num">150/150</span> that carry one (coverage, not graded for correctness). Not yet validated on the natural official queries.</p></div></div>
+<div class="step"><div class="k">13</div><div><h4>Symbolic scoring and metadata-first fusion</h4><p>As in the Method section. Result on Dev: R@50 <span class="num">0.527</span>, R@20 <span class="num">0.431</span>, Stage-1 nDCG@10 <span class="num">0.200</span>, versus <span class="num">0.436 / 0.359 / 0.157</span> for the best visual pool.</p></div></div>
+<div class="step"><div class="k">14</div><div><h4>Ablations: which metadata term matters</h4><p>Metadata-only with gold fields: brand only <span class="num">0.084</span>, brand + price <span class="num">0.232</span>, all four <span class="num">0.211</span>. Gold vs extracted: <span class="num">0.211 vs 0.131</span>, no loss on the price rules. Full tables under Results.</p></div></div>
+<div class="step"><div class="k">15</div><div><h4>The rerank-on-metadata caution</h4><p>Reranking the metadata pool lowered Dev exact-match from <span class="num">0.200</span> to <span class="num">0.173</span>, while the same reranker helps a visual pool (audit of a bigG pool: 39 gold items in the top 20, moved up 24 times, down 13, none left the top 20; pool nDCG@10 0.028 → 0.046). The reranked metadata run was not saved, so the mechanism is unverified. Run1 still used the reranker: the graded proxy favoured it (<span class="num">0.923</span>).</p></div></div>
+<div class="step"><div class="k">16</div><div><h4>MagicLens attempt</h4><p>Adapter written, weights obtained, but the model is pinned to a mid-2024 JAX/scenic environment we could not rebuild. Blocked infrastructure, not a measured result.</p></div></div>
+
+<h3>Phase 5: submission (10 July)</h3>
+<div class="step"><div class="k">17</div><div><h4>Five runs</h4><p>Run1 metadata-fused + Qwen-72B (primary); Run5 bigG name-fused + brand-union + Qwen-32B; Runs 2–4 SEARLE-Phi pool with Qwen-72B, InternVL3-38B, Qwen-32B. The paper does not document why these five were chosen, so don't give a reason.</p></div></div>
+
+<h3>Phase 6: official analysis and paper (Aug–Oct)</h3>
+<div class="step"><div class="k">18</div><div><h4>Verified each run's pipeline</h4><p>Matched every submitted candidate set to our archived Stage-1 pools: Jaccard <span class="num">1.00</span>; SEARLE-Phi and bigG pools overlap only <span class="num">0.22</span>, so the mapping is unambiguous.</p></div></div>
+<div class="step"><div class="k">19</div><div><h4>Controlled comparisons from the official runs</h4><p>Reranker-only (Runs 2–4, same pool): spread <span class="num">0.030</span>, Friedman p ≈ 0.52, per-topic ranges average 0.079 and reach 0.22. Stage-1 swaps with the reranker fixed: Run2→Run1 <span class="num">+0.078</span> (13/2/5 win/tie/loss), Run4→Run5 <span class="num">+0.103</span> (15/2/3).</p></div></div>
+<div class="step"><div class="k">20</div><div><h4>Price-band topics</h4><p>On Run1, 11 price-band topics <span class="num">0.586</span> vs 9 others <span class="num">0.870</span> nDCG@10, same direction in all five runs. Not a coverage effect: relevant pools 42.5 vs 56.6, graded-relevant recall 0.512 vs 0.492. Two of three teams judged at top-10 show the same pattern, so it is suggestive only.</p></div></div>
+<div class="step"><div class="k">21</div><div><h4>Camera-ready revisions</h4><p>Addressed reviewer feedback; corpus described as 4,086 skincare products; platform not named.</p></div></div>
+<p><b>Total spend:</b> about <span class="num">$235</span> in hosted-LLM API calls (early reranking, Dev generation, proxy judge, extractor) and about <span class="num">$60</span> of GPU rental.</p>
+
+<!-- ============================================================ -->
+<h2 id="results">Results, all tables</h2>
+<h3>Official (pooled human judgments, 20 topics)</h3>
+<div class="tbl"><table>
+<tr><th>Run</th><th>Stage-1 pool → reranker</th><th class="n">nDCG@5</th><th class="n">nDCG@10</th></tr>
+<tr class="hi"><td>Run1</td><td>fused (bigG + metadata) → Qwen2.5-VL-72B</td><td class="n">0.740</td><td class="n">0.714</td></tr>
+<tr><td>Run5</td><td>bigG name-fused + brand-union → Qwen-32B</td><td class="n">0.739</td><td class="n">0.709</td></tr>
+<tr><td>Run2</td><td>SEARLE-Phi → Qwen-72B</td><td class="n">0.680</td><td class="n">0.636</td></tr>
+<tr><td>Run3</td><td>SEARLE-Phi → InternVL3-38B</td><td class="n">0.650</td><td class="n">0.628</td></tr>
+<tr><td>Run4</td><td>SEARLE-Phi → Qwen-32B</td><td class="n">0.625</td><td class="n">0.606</td></tr>
+</table></div>
+<div class="tbl"><table>
+<tr><th>Team (best run)</th><th class="n">nDCG@5</th><th class="n">nDCG@10</th></tr>
+<tr><td>Fivepoint</td><td class="n">0.770</td><td class="n">0.728</td></tr>
+<tr><td>TeamLMTP</td><td class="n">0.748</td><td class="n">0.709</td></tr>
+<tr class="hi"><td>retrank (us)</td><td class="n">0.740</td><td class="n">0.714</td></tr>
+<tr><td>WKDL</td><td class="n">0.719</td><td class="n">0.716</td></tr>
+</table></div>
+<p>We are 3rd at both cutoffs. TeamLMTP and WKDL swap 2nd and 4th between the cutoffs. At nDCG@10 the top four are within <span class="num">0.019</span>; no significance testing, so no order among 2nd–4th.</p>
+
+<h3>Oracle ceiling (Dev-429)</h3>
+<div class="tbl"><table>
+<tr><th>Stage-1 pool</th><th class="n">R@20</th><th class="n">R@50</th><th class="n">oracle @20/@50</th><th class="n">Stage-1 nDCG@10</th></tr>
+<tr><td>SEARLE-Phi</td><td class="n">0.084</td><td class="n">0.154</td><td class="n">0.084 / 0.154</td><td class="n">0.029</td></tr>
+<tr><td>bigG + fusion (visual)</td><td class="n">0.359</td><td class="n">0.436</td><td class="n">0.359 / 0.436</td><td class="n">0.157</td></tr>
+<tr class="hi"><td>Metadata-fused</td><td class="n">0.431</td><td class="n">0.527</td><td class="n">0.431 / 0.527</td><td class="n">0.200</td></tr>
+</table></div>
+<p>On the SEARLE-Phi pool a perfect reranker still misses more than 84% of queries.</p>
+
+<h3>Metadata ablation (gold fields, metadata-only, Dev nDCG@10)</h3>
+<div class="tbl"><table>
+<tr><th>Terms</th><th class="n">cheap</th><th class="n">pricier</th><th class="n">format</th><th class="n">claim</th><th class="n">brand</th><th class="n">all</th></tr>
+<tr><td>brand only</td><td class="n">0.022</td><td class="n">0.115</td><td class="n">0.078</td><td class="n">0.078</td><td class="n">0.112</td><td class="n">0.084</td></tr>
+<tr class="hi"><td>brand + price</td><td class="n">0.250</td><td class="n">0.250</td><td class="n">0.279</td><td class="n">0.213</td><td class="n">0.179</td><td class="n">0.232</td></tr>
+<tr><td>brand + format</td><td class="n">0.022</td><td class="n">0.115</td><td class="n">0.151</td><td class="n">0.078</td><td class="n">0.112</td><td class="n">0.110</td></tr>
+<tr><td>brand + claim</td><td class="n">0.022</td><td class="n">0.115</td><td class="n">0.078</td><td class="n">0.089</td><td class="n">0.112</td><td class="n">0.088</td></tr>
+<tr><td>all four</td><td class="n">0.250</td><td class="n">0.250</td><td class="n">0.251</td><td class="n">0.179</td><td class="n">0.179</td><td class="n">0.211</td></tr>
+</table></div>
+<p>With gold fields, the exact target price also lifts non-price rules. With extracted fields, price only fires on cheaper/pricier, so the realistic effect is narrower:</p>
+<div class="tbl"><table>
+<tr><th>Fields</th><th class="n">cheap</th><th class="n">pricier</th><th class="n">format</th><th class="n">claim</th><th class="n">brand</th><th class="n">all</th></tr>
+<tr><td>gold</td><td class="n">0.250</td><td class="n">0.250</td><td class="n">0.251</td><td class="n">0.179</td><td class="n">0.179</td><td class="n">0.211</td></tr>
+<tr><td>extracted (Haiku)</td><td class="n">0.250</td><td class="n">0.250</td><td class="n">0.151</td><td class="n">0.089</td><td class="n">0.116</td><td class="n">0.131</td></tr>
+</table></div>
+<h3>Metadata-fused Stage-1 per rule (Dev nDCG@10, extracted fields)</h3>
+<div class="tbl"><table>
+<tr><th class="n">cheaper</th><th class="n">pricier</th><th class="n">format</th><th class="n">claim</th><th class="n">brand swap</th></tr>
+<tr><td class="n">0.293</td><td class="n">0.362</td><td class="n">0.234</td><td class="n">0.173</td><td class="n">0.117</td></tr>
+</table></div>
+<p>On the full 2,083-query Dev set (79% free-form), fusion is roughly neutral: <span class="num">0.115</span> vs <span class="num">0.119</span> for bigG alone.</p>
+
+<h3>Rerankers on the same SEARLE-Phi top-20 pool (proxy judge)</h3>
+<div class="tbl"><table>
+<tr><th>Reranker</th><th class="n">proxy nDCG@10</th><th class="n">marginal cost / pass</th></tr>
+<tr class="hi"><td>Qwen2.5-VL-72B (local)</td><td class="n">0.913</td><td class="n">~$0</td></tr>
+<tr><td>InternVL3-38B (local)</td><td class="n">0.907</td><td class="n">~$0</td></tr>
+<tr><td>Qwen2.5-VL-32B (local)</td><td class="n">0.894</td><td class="n">~$0</td></tr>
+<tr><td>Haiku (hosted API)</td><td class="n">0.872</td><td class="n">~$11</td></tr>
+<tr><td>Pixtral-Large FP8 (local)</td><td class="n">0.869</td><td class="n">~$0</td></tr>
+</table></div>
+<p>Gaps are within the proxy's noise: say “competitive”, never “better”. ~$0 is the marginal cost once a GPU is rented; total GPU spend was about $60.</p>
+
+<h3>Consolidated (pre-release regimes)</h3>
+<div class="tbl"><table>
+<tr><th>Pipeline</th><th class="n">Dev-429</th><th class="n">Official-20 proxy</th></tr>
+<tr><td>SEARLE-Phi + API rerank (early baseline)</td><td class="n">0.044</td><td class="n">0.872</td></tr>
+<tr><td>bigG + brand-union + local VLM rerank</td><td class="n">0.205</td><td class="n">0.883–0.913</td></tr>
+<tr><td>Metadata-fused Stage-1 (no rerank)</td><td class="n">0.200</td><td class="n">—</td></tr>
+<tr class="hi"><td>Metadata-fused + VLM rerank</td><td class="n">0.173</td><td class="n">0.923</td></tr>
+</table></div>
+
+<h3>The paper's contributions</h3>
+<ol>
+  <li><b>Recall is the bottleneck.</b> The limit is whether the answer enters the Stage-1 pool. Officially, three rerankers on one pool span 0.030; Stage-1 swaps move +0.078 and +0.103.</li>
+  <li><b>Structured metadata is a complementary recall lever.</b> LLM extraction plus symbolic brand/price matching lifts R@50 from 0.436 to 0.527 on structured query types; price carries the gain; roughly neutral on free-form queries.</li>
+  <li><b>Local open-weight VLM rerankers are competitive with a hosted API</b> at near-zero marginal cost, turning per-token cost into flat GPU-hours.</li>
+  <li><b>A caution:</b> visually reranking the metadata pool lowered Dev quality in one recorded comparison (0.200 → 0.173); mechanism unverified.</li>
+  <li><b>Method:</b> explicit three-regime evaluation with stated validity threats, and a documented list of what did not work.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="talk">The talk: slides and script</h2>
+<p>Target <b>5:40–5:50</b> so you are never cut off. About 670 words at roughly 115 words a minute. Checkpoint: start Slide 6 by 4:00. If you are past 4:20, drop the bracketed cost aside on Slide 5 and shorten the caveats on Slide 6 to one sentence.</p>
+
+<div class="slides">
+<figure><img src="slide-1.jpg" alt="Slide 1: title" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 1 · Title</span><span>0:00–0:20</span></div>
+<p>Hi, I'm Alessandro Magnani, team retrank. This talk is about composed image retrieval on CAMEO's skincare catalogue, and the main message fits in one line: on this task, getting the right products into the candidate pool mattered more, on average, than how we reranked them.</p></div>
+
+<figure><img src="slide-2.jpg" alt="Slide 2: the task" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 2 · The task</span><span>0:20–1:20</span></div>
+<p>You get a photo of a product and a shopper's request, like “the same product but cheaper” or “a gel cleanser from brand X”, and you rank 4,086 Vietnamese skincare products. There are 20 official topics, judged by pooling all teams' runs, scored with nDCG at 5 and 10.</p>
+<p>What makes it interesting is on the right: many requests are about price, brand or format. Those are structured fields, especially numeric price, that our visual-only component doesn't consume directly.</p>
+<p>One note before any numbers: I'll quote three kinds. Our own synthetic dev set, with one exact answer per query; a Claude vision-judge proxy on the official queries; and the official human scores. They are not comparable to each other.</p></div>
+
+<figure><img src="slide-3.jpg" alt="Slide 3: approach" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 3 · Approach</span><span>1:20–2:10</span></div>
+<p>Two stages. Stage 1 has two branches. The visual branch is training-free: we combine CLIP ViT-bigG embeddings of the reference image and the request, and each product's image is fused with its name.</p>
+<p>The metadata branch uses an LLM to read the request and pull out the target brand, price, format and claim. We then score products of that brand by how close their price is, plus keyword matches, and if no brand is confidently named, the branch stays silent.</p>
+<p>We put confident metadata hits first, then the visual list. Stage 2 is an open-weight VLM, Qwen2.5-VL-72B, served locally, which reorders the top twenty.</p></div>
+
+<figure><img src="slide-4.jpg" alt="Slide 4: finding 1, recall" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 4 · Finding 1: recall is the ceiling</span><span>2:10–3:00</span></div>
+<p>First finding. A reranker can only reorder what Stage 1 found. With one gold answer per dev query, the best any reranker can do is the pool's recall.</p>
+<p>Look at recall at 50. The textual-inversion baseline, SEARLE, gets 0.15. The best visual backbone we evaluated gets 0.44; the visual backbones we tried topped out there. Adding metadata takes it to 0.53.</p>
+<p>So: raise the ceiling in Stage 1. Reranking only closes the gap beneath it.</p></div>
+
+<figure><img src="slide-5.jpg" alt="Slide 5: finding 2 and 3" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 5 · Finding 2: price; local rerankers</span><span>3:00–4:00</span></div>
+<p>Which metadata matters? Turning on one term at a time: brand alone gives 0.084; adding price jumps to 0.232; adding the format and claim keywords on top actually lowers it a little. Price is the signal. It's exactly what “cheaper” asks for, and numeric price isn't available to our visual-only component. The limit: on our larger, mostly free-form dev set, metadata is roughly neutral.</p>
+<p>On the right, rerankers. Same candidate pool, proxy judge: three of four local open models score above the hosted Haiku API, Pixtral just below. The gaps are within noise, so I'd call them competitive. [But the cost changes from about eleven dollars a pass to roughly zero once a GPU is rented; our whole GPU bill was about sixty dollars.]</p></div>
+
+<figure><img src="slide-6.jpg" alt="Slide 6: official results" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 6 · Official results</span><span>4:00–5:10</span></div>
+<p>Officially, our primary run, metadata-fused plus Qwen-72B, scored 0.740 and 0.714: third of five teams at both cutoffs. At nDCG at 10 the top four are within 0.019, so I wouldn't read an order into second to fourth.</p>
+<p>Our five runs form a useful controlled comparison. Runs 2 to 4 share an identical candidate pool with three different rerankers: they differ by only 0.03, not significant. Keep the reranker fixed and change the Stage-1 pool, and you gain 0.08 and 0.10. So, in aggregate, candidate generation is the bigger lever.</p>
+<p>Two caveats. Per topic, the reranker choice still swings up to 0.22. And these contrasts change the whole Stage 1, and Run 5's brand-union added no candidates on the official topics, so the metadata-specific evidence comes from the dev ablation.</p></div>
+
+<figure><img src="slide-7.jpg" alt="Slide 7: takeaways" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 7 · Takeaways</span><span>5:10–5:50</span></div>
+<p>To wrap up. Recall, not reranking, caps this task in aggregate. Structured metadata, especially price, adds signals the visual-only component doesn't have. And local open rerankers are competitive at near-zero marginal cost. One caution: in one dev comparison, visually reranking the metadata pool lowered quality from 0.200 to 0.173, and we haven't verified why. Next: better brand resolution, repeating that audit, and validating the extractor on natural queries. Thank you, happy to take questions.</p></div>
+</div>
+
+<h3>Numbers to know by heart</h3>
+<ul>
+  <li><span class="num">0.740 / 0.714</span>, 3rd of 5, top four within <span class="num">0.019</span> at nDCG@10</li>
+  <li>R@50 <span class="num">0.154 → 0.436 → 0.527</span></li>
+  <li>brand only <span class="num">0.084</span>, brand + price <span class="num">0.232</span></li>
+  <li>reranker spread <span class="num">0.030</span> vs Stage-1 swaps <span class="num">+0.078 / +0.103</span></li>
+  <li>caution <span class="num">0.200 → 0.173</span>; spend about <span class="num">$235</span> API + <span class="num">$60</span> GPU</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="postertalk">At the poster</h2>
+<p>The poster has no cost figures; keep cost out of the poster pitch. Visitors arrive at different depths. Pick the version that fits and point at the blocks as you go.</p>
+<div class="say"><div class="lbl"><span>30 seconds · hallway version</span></div>
+<p>We did composed image retrieval on a Vietnamese skincare catalogue. The main lesson: getting the right products into the candidate pool matters more than reranking. Here [Finding 1], on our single-answer Dev set a perfect reranker can't beat the pool's recall; product metadata, mostly price, is what lifted recall past the visual backbones [Finding 2]; and local open rerankers are competitive with a hosted API reranker [Finding 3]. Officially we were third of five; at nDCG@10 the top four are within 0.019.</p></div>
+
+<div class="say"><div class="lbl"><span>2 minutes · standard tour, block by block</span></div>
+<ol>
+  <li><b>The Task:</b> photo + shopper request → rank 4,086 skincare products; many requests are about price or brand.</li>
+  <li><b>Approach:</b> a training-free CLIP branch plus a metadata branch where an LLM reads brand, price, format and claim; metadata hits go first; a local VLM reranks the top 20.</li>
+  <li><b>Evaluation Regimes:</b> three scoreboards (synthetic Dev, LLM-judge proxy, official human scores); don't compare across them.</li>
+  <li><b>Finding 1:</b> R@50 goes 0.15 → 0.44 → 0.53; the visual backbones we evaluated topped out at 0.44 and metadata fusion reached 0.53.</li>
+  <li><b>Finding 2:</b> brand alone 0.084, add price 0.232; the keyword bonuses add noise.</li>
+  <li><b>Finding 3:</b> three of four local rerankers score above the API, within noise; Pixtral just below.</li>
+  <li><b>Official Results:</b> 0.740 / 0.714, third of five. Same pool, three rerankers: 0.03. New Stage-1 pool, same reranker: 0.08–0.10. Whole-Stage-1 swaps, so metadata's own effect comes from Dev.</li>
+  <li><b>Where It Still Fails:</b> brand swap (0.117); price-band topics (0.586 vs 0.870, an ordering problem, not recall).</li>
+</ol></div>
+
+<div class="say"><div class="lbl"><span>5 minutes · for someone who works on CIR</span></div>
+<p>The 2-minute tour, plus: the oracle argument (one gold answer, so oracle nDCG@10 = recall at the reranked depth); extractor accuracy on templated queries (brand 428/429, price 40/40); gold vs extracted fields (0.211 vs 0.131, no loss on price rules); the Friedman test (p ≈ 0.52); the per-topic reranker range (0.22); the 0.200 → 0.173 caution with its unverified mechanism; and the negative results (RRF, query rewriting, brand in the embedding, hard filters, MagicLens blocked).</p></div>
+
+<!-- ============================================================ -->
+<h2 id="qa">Questions and answers</h2>
+<p>Keep each answer to 20–30 seconds. In the talk you will get 2–3 questions; at the poster, more.</p>
+<details><summary>Does metadata explain your official gain?</summary><div>Not by itself. On the official set our Stage-1 contrasts change the whole retriever family, SEARLE to bigG-based, so they don't isolate metadata. Run5's brand-union also added no candidates on the official topics. The metadata attribution comes from the controlled ablation on Dev.</div></details>
+<details><summary>Is the ordering among teams 2–4 meaningful?</summary><div>It isn't established. At nDCG@10 the top four are within 0.019 on 20 topics, and we ran no significance or equivalence tests, so we don't infer an order. At nDCG@5 the spread is larger.</div></details>
+<details><summary>Why three runs on the weak SEARLE pool?</summary><div>The paper doesn't document the pre-submission selection rationale. After release, Runs 2–4 proved useful: they share identical SEARLE-Phi candidate membership, so they give a clean reranker-only comparison on official data.</div></details>
+<details><summary>Reranking hurt the metadata pool on Dev. Why rerank Run1?</summary><div>That was one recorded Dev comparison, and the mechanism isn't verified because the reranked run wasn't saved. Dev is exact single-answer; the graded proxy, closer to human judging, favoured reranking (0.923). We report it as a caution and an experiment to run.</div></details>
+<details><summary>Your Dev set is synthetic. Isn't that biased?</summary><div>Yes, it reflects the generator's notion of the right answer. That's why we use it only as a relative recall signal, check direction on the proxy, and never tuned on the official queries.</div></details>
+<details><summary>Why training-free, not a trained CIR model?</summary><div>No task relevance labels were available before submission, so we used a training-free visual retriever and investigated metadata as a complementary recall lever. We did not establish that trained CIR models would fail; our MagicLens attempt was blocked by its environment.</div></details>
+<details><summary>How accurate is the LLM extractor on real queries?</summary><div>On templated Dev queries: brand 428/429, price 40/40. We haven't measured it on the natural official queries; that's future work.</div></details>
+<details><summary>What about “same brand” when the brand isn't named?</summary><div>The extractor is text-only, so it resolves the brand only if the text names it. If not, the metadata branch abstains and the system falls back to the visual ranking. Looking up the reference product's brand is a straightforward extension, but it wasn't implemented in the evaluated pipeline.</div></details>
+<details><summary>Why a Gaussian on price?</summary><div>It peaks at the target price and decays with the relative difference, so “around 49k” prefers products near 49k. Fixed bandwidth, σ = 0.4.</div></details>
+<details><summary>Why listwise reranking?</summary><div>One call ranks all candidates jointly, so the model compares them against the request, and it costs one generation per query.</div></details>
+<details><summary>Why is the proxy so much higher than the official score?</summary><div>Different ground truth: a lenient graded LLM judge over our own runs vs pooled human judgments. The regimes aren't comparable.</div></details>
+<details><summary>If price carries the metadata gain, why were official price-band topics your hardest?</summary><div>Different regimes. The Dev ablation isolates price with gold structured fields; the natural official topics combine price with brand, format and ingredient constraints, and extractor accuracy there wasn't measured. On Run1 their candidate recall wasn't lower, so the gap was in top-rank ordering. We report it descriptively, not as evidence that price itself causes difficulty.</div></details>
+<details><summary>Are the +0.078 / +0.103 Stage-1 gains significant?</summary><div>We report no paired significance or equivalence test for them. They're matched-reranker point estimates over 20 topics, with 13/2/5 and 15/2/3 win/tie/loss. The claim is the narrower one: the aggregate Stage-1 changes were larger than the 0.030 reranker spread.</div></details>
+<details><summary>Why R@50 when the reranker sees only 20?</summary><div>R@50 describes the fuller Stage-1 pool; the deployed reranker's ceiling is R@20. The direction is the same at both depths: 0.359 → 0.431 at R@20, 0.436 → 0.527 at R@50.</div></details>
+<details><summary>The 0.22 per-topic reranker range?</summary><div>The 0.03 aggregate hides cancellation: individual topics are quite sensitive to the reranker even though the averages match. Per-topic ranges average 0.079.</div></details>
+<details><summary>Cost?</summary><div>About $235 in hosted-API calls overall and about $60 of GPU. Once a GPU is rented, an extra rerank pass is essentially free, vs about $11 per pass on the API.</div></details>
+<details><summary>How does this relate to UNION (the organizers' work)?</summary><div>UNION learns a lightweight target representation that unifies CIR and sketch retrieval. We asked a different question: how far non-visual product metadata carries retrieval on a structured catalogue.</div></details>
+<details><summary>What would you do next?</summary><div>Better brand resolution (brand swap is the hardest rule); a reranker that keeps confident metadata matches; one more rerank pass to audit the metadata demotion item by item; validating the extractor on natural queries.</div></details>
+
+<!-- ============================================================ -->
+<h2 id="dont">Don't say</h2>
+<div class="warn"><ul>
+  <li>“We're effectively second”, or any order among teams 2–4. The 0.019 figure is nDCG@10 only.</li>
+  <li>“Metadata gave +0.078 / +0.103 officially.” Those are whole-Stage-1 swaps, and Run5's brand-union added no official candidates.</li>
+  <li>“Local models are better than the API.” Say competitive; the gaps are within noise.</li>
+  <li>“Reranking hurts metadata” as a fact. It's a caution with an unverified mechanism.</li>
+  <li>“Price is hard for every team.” It holds for two of three comparable teams.</li>
+  <li>“Metadata helps everywhere.” On the full 2,083-query Dev set it's roughly neutral (0.115 vs 0.119).</li>
+  <li>“Visual models can't do this” or “bigger models won't help.” Say “the visual backbones we evaluated topped out at 0.436”.</li>
+  <li>“4,075 face cleansers” or the platform's name. Say 4,086 skincare products from a Vietnamese e-commerce platform.</li>
+  <li>Any number that isn't in the paper.</li>
+</ul></div>
+
+<h3>Rehearsal checklist</h3>
+<ul>
+  <li>Read the script aloud with a timer three times; land at 5:40–5:50.</li>
+  <li>Practise the 30-second poster pitch until you don't need notes.</li>
+  <li>Say the five headline numbers from memory.</li>
+  <li>Practise five Q&amp;A answers out loud, 20–30 seconds each.</li>
+  <li>Hybrid check: screen-share the slides PDF, mic, presenter timer.</li>
+  <li>Confirm the poster upload receipt; upload slides ≥24 h before the session.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="files">Files and links</h2>
+<div class="dl"><a class="btn" href="../paper/ntcir19_cameo_retrank.pdf">Paper PDF</a><a class="btn" href="../poster/NTCIR19-CAMEO-MagnaniA-poster.pdf">Poster PDF</a><a class="btn" href="../slides/retrank_cameo_slides.pdf">Slides PDF</a><a class="btn" href="../rehearsal/rehearsal_packet.pdf">Rehearsal packet PDF</a></div>
+<ul class="links">
+  <li>Poster on GitHub: <a href="https://github.com/alemagnani/cameo-cir/raw/main/docs/poster/NTCIR19-CAMEO-MagnaniA-poster.pdf">github.com/alemagnani/cameo-cir/…/NTCIR19-CAMEO-MagnaniA-poster.pdf</a></li>
+  <li>Slides on GitHub: <a href="https://github.com/alemagnani/cameo-cir/raw/main/docs/slides/retrank_cameo_slides.pdf">…/retrank_cameo_slides.pdf</a></li>
+  <li>Rehearsal packet on GitHub: <a href="https://github.com/alemagnani/cameo-cir/raw/main/docs/rehearsal/rehearsal_packet.pdf">…/rehearsal_packet.pdf</a></li>
+  <li>Poster upload form: <a href="https://forms.gle/nqv8jNeEYjB3nnMG8">forms.gle/nqv8jNeEYjB3nnMG8</a></li>
+  <li>Program: <a href="https://research.nii.ac.jp/ntcir/ntcir-19/program20261016.html">research.nii.ac.jp/ntcir/ntcir-19/program20261016.html</a></li>
+  <li>Contacts: <code>ntc19-poster@nii.ac.jp</code>, <code>ntc-secretariat@nii.ac.jp</code></li>
+</ul>
+<p style="color:var(--muted);font-size:13px">Updated 2 Dec 2026: poster without cost; models and training section added. Source of truth: the submitted paper.</p>
+</div>
+
+
+
+</body></html>
