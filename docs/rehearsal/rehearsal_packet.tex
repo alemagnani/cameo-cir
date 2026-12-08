@@ -184,15 +184,15 @@ Our best retrieval is simple. The reference photo and the request text go throug
 A lot did not work. The published SEARLE method found the answer far less often. Combining several CLIP models gave no gain. Rewriting the request with an LLM gave no gain. Mixing the brand into the product vector made it worse.
 \end{say}
 
-\begin{say}{Slide 7 --- What did not work (2/2) \hfill 2:40--3:05}
-Adding every product of the requested brand added nothing on the official requests. Keywords like ``gel'' or ``acne'' as hard filters emptied the list, and as a score bonus made it slightly worse.
+\begin{say}{Slide 7 --- What did not work (2/2) \hfill 2:40--3:15}
+Adding every product of the requested brand added nothing on the official requests. Inside the metadata path, the LLM also pulls words like ``gel'' and ``acne'' from the request. Keeping only the brand's products whose name or description has both words left nothing. Using them instead as a bonus on the brand's products, on top of price, made it slightly worse than price alone.
 \end{say}
 
-\begin{say}{Slide 8 --- Reranking \hfill 3:05--3:45}
+\begin{say}{Slide 8 --- Reranking \hfill 3:15--3:50}
 Reranking with a vision-language model did not clearly help. On the same candidates, three different rerankers scored about the same. On our dev set, reranking even made the metadata list worse. And we never submitted a run without reranking, so we can't show it helps.
 \end{say}
 
-\begin{say}{Slide 9 --- Metadata path \hfill 3:45--4:35}
+\begin{say}{Slide 9 --- Metadata path \hfill 3:50--4:35}
 Our other path reads brand and price from the request, finds same-brand products near that price, and puts them first. On our synthetic dev set it clearly helped. On the real requests the gain was small: 0.714 with it against 0.709 without. It is still our best run.
 \end{say}
 
