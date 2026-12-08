@@ -83,8 +83,7 @@ rank a fixed catalogue.
 \begin{column}{0.48\textwidth}
 \footnotesize
 \begin{block}{Three yardsticks (not comparable)}
-\textbf{Dev-429} --- \emph{we built it}: templated rules
-(cheaper, pricier, format / brand / claim swap), one exact answer per query.\\[2pt]
+\textbf{Dev} --- \emph{we built it} (next slide): one exact answer per query.\\[2pt]
 \textbf{Proxy}: a Claude vision judge on the 20 official queries (one pass, noisy).\\[2pt]
 \textbf{Official}: pooled human judgments --- the one that counts.
 \end{block}
@@ -93,6 +92,59 @@ Dev is synthetic. A system that ``thinks like the generator'' is flattered.
 \end{block}
 \end{column}
 \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{How we built our own (synthetic) dev set}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\textbf{Why}: the 20 official topics had \textbf{no labels} until after submission,
+so we could not measure anything. We needed many queries with a known answer, free to score.
+\end{column}
+\begin{column}{0.32\textwidth}
+\textbf{How big}: \textbf{429} templated queries (Dev-429)
+$+$ \textbf{1{,}654} LLM-written $=$ \textbf{2{,}083}, 79\% free-form.
+One correct product per query.
+\end{column}
+\begin{column}{0.32\textwidth}
+\textbf{Watch out}: the answer is \emph{our} idea of the answer; only 40 price queries;
+we tuned and evaluated on the same set.
+\end{column}
+\end{columns}
+\medskip
+\begin{center}
+\resizebox{!}{0.56\textheight}{%
+\begin{tikzpicture}[font=\footnotesize,
+  st/.style={draw=accent, thick, rounded corners, align=center, inner sep=3pt, fill=accent!8},
+  q/.style={draw=black!60, rounded corners, align=left, inner sep=3pt, fill=black!4, text width=4.3cm},
+  lab/.style={font=\footnotesize\bfseries, text=accent, anchor=west},
+  arr/.style={-{Latex[length=2mm]}, semithick}]
+  % templated
+  \node[lab] at (-1.2,1.25) {A. TEMPLATED (429) --- rule ``cheaper, same brand''};
+  \node (r1) at (0,0) {\includegraphics[height=1.4cm]{img/dev_ref.jpg}};
+  \node[font=\scriptsize, below=0mm of r1] {reference: Naturie, 379k VND};
+  \node[st, text width=3.1cm] (s1) at (3.6,0) {rule picks the \textbf{cheapest same-brand} product (clearly cheaper, no near-price rival)};
+  \node[q] (t1) at (8.4,0) {template fills the request:\\[1pt]
+     \textit{``Looking for the same brand (Naturie) but cheaper, around 49k VND.''}};
+  \node (a1) at (12.4,0) {\includegraphics[height=1.4cm]{img/dev_tgt.jpg}};
+  \node[font=\scriptsize, below=0mm of a1] {the one answer: 49k VND};
+  \draw[arr] (r1)--(s1); \draw[arr] (s1)--(t1); \draw[arr] (t1)--(a1);
+  % free-form
+  \node[lab] at (-1.2,-1.75) {B. FREE-FORM (1{,}654) --- written by Claude Sonnet};
+  \node (r2) at (0,-3.0) {\includegraphics[height=1.4cm]{img/ff_ref.jpg}};
+  \node[font=\scriptsize, below=0mm of r2] {reference: Cherry Blossom Jam};
+  \node[st, text width=3.1cm] (s2) at (3.6,-3.0) {pick a \textbf{visually similar} pair (CLIP neighbours); Sonnet sees \textbf{both photos}};
+  \node[q] (t2) at (8.4,-3.0) {Sonnet writes the request:\\[1pt]
+     \textit{``with green tea extract for hydration instead of cherry blossom, and in a foam formula rather than a jam texture''}\\[1pt]
+     kept only if confidence $\ge$ 4/5};
+  \node (a2) at (12.4,-3.0) {\includegraphics[height=1.4cm]{img/ff_tgt.jpg}};
+  \node[font=\scriptsize, below=0mm of a2] {the one answer: Green Tea Foam};
+  \draw[arr] (r2)--(s2); \draw[arr] (s2)--(t2); \draw[arr] (t2)--(a2);
+\end{tikzpicture}}
+\end{center}
+\scriptsize Templated rules: cheaper 20 \;$\cdot$\; pricier 20 \;$\cdot$\; format swap 150
+\;$\cdot$\; brand swap 89 \;$\cdot$\; claim swap 150 \;$=$\; 429.
 \end{frame}
 
 % ------------------------------------------------------------------
@@ -158,51 +210,84 @@ could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely 
 
 % ------------------------------------------------------------------
 \newcommand{\card}[4]{%
-  \begin{minipage}[t][0.41\textheight][t]{0.485\textwidth}
-  \textbf{#1}\par\smallskip
-  \centering \adjustbox{max width=\linewidth}{#2}\par\smallskip\raggedright
-  {\scriptsize #3\\ \textit{Why (our guess):} #4}
+  \begin{minipage}[t][3.48cm][t]{0.485\textwidth}
+  {\small\bfseries #1\par}\vspace{1mm}
+  #2\par\vspace{1mm}
+  {\footnotesize\raggedright #3\\\textit{Why (our guess):} #4\par}
   \end{minipage}}
-\tikzset{mb/.style={draw=black!55, rounded corners, align=center, font=\scriptsize,
-          minimum height=5mm, inner sep=2pt, fill=black!5},
-         mx/.style={draw=neg, rounded corners, align=center, font=\scriptsize,
-          minimum height=5mm, inner sep=2pt, fill=neg!8},
-         ma/.style={-{Latex[length=1.5mm]}, semithick}}
+\tikzset{mb/.style={draw=accent!65, rounded corners=2pt, align=center,
+  font=\footnotesize, minimum height=5mm, inner sep=3pt, fill=accent!5},
+  mx/.style={mb,draw=neg, text=neg, very thick, fill=neg!7},
+  ma/.style={-{Latex[length=1.7mm]}, semithick, draw=accent},
+  lessonlabel/.style={font=\footnotesize, text=accent, anchor=west},
+  lessonplain/.style={font=\footnotesize,align=center,inner sep=1pt}}
+\newcommand{\lessonphoto}[1]{\includegraphics[width=0.48cm,height=0.65cm,keepaspectratio]{img/#1.jpg}}
+\newcommand{\lessonpool}{\lessonphoto{cand0}\,\lessonphoto{cand1}\,\lessonphoto{cand2}}
 
 \begin{frame}{Lesson 1 --- Most of what we tried did not work (1/2)}
 \card{SEARLE-Phi (published baseline)}
-{\begin{tikzpicture}[node distance=3mm]
- \node(a){\includegraphics[height=7mm]{img/ref.jpg}}; \node[mb,right=of a](b){$\Phi\to$ word ``\$''};
- \node[mb,right=of b](c){``a photo of \$ that \dots''};
- \node[mx,right=of c](d){CLIP L/14 text};
- \draw[ma](a)--(b); \draw[ma](b)--(c); \draw[ma](c)--(d);
+{\begin{tikzpicture}[x=0.94cm,y=0.82cm]
+\path[use as bounding box] (0,0) rectangle (7.05,1.90);
+\node[lessonlabel] at (0,1.77) {\strut QUERY ENCODING $\to$ image retrieval};
+
+\node[lessonplain] (im) at (.4,1.05) {\lessonphoto{ref}};
+\node[mb] (phi) at (1.6,1.05) {$\Phi$};
+\node[mx] (word) at (3.05,1.05) {pseudo-word \$};
+\node[mb] (prompt) at (5.45,1.05) {a photo of \$\\that \{request\}};
+\node[mb] (enc) at (4.9,.22) {CLIP ViT-L/14 text};
+\node[lessonplain] (out) at (1.6,.22) {search product images};
+\draw[ma](im)--(phi); \draw[ma](phi)--(word); \draw[ma](word)--(prompt);
+\draw[ma](prompt.south)--(enc.north); \draw[ma](enc)--(out);
+
 \end{tikzpicture}}
 {Dev R@50 \textcolor{neg}{\textbf{0.154}} vs.\ 0.436 for bigG composition.}
 {not diagnosed.}
 \hfill
 \card{Ensembling CLIP backbones (RRF)}
-{\begin{tikzpicture}[node distance=3mm]
- \node[mb](a){list A}; \node[mb,right=1mm of a](b){list B}; \node[mb,right=1mm of b](c){list C};
- \node[mx,right=of c](f){RRF}; \node[mb,right=of f](o){one list};
- \draw[ma](c)--(f); \draw[ma](f)--(o);
+{\begin{tikzpicture}[x=0.94cm,y=0.82cm]
+\path[use as bounding box] (0,0) rectangle (7.05,1.90);
+\node[lessonlabel] at (0,1.77) {\strut RETRIEVAL $\to$ merge ranked lists};
+
+\node[lessonplain,anchor=west] at (0,.72) {image +\\request};
+\node[mb] (a) at (2.75,1.25) {CLIP A list};
+\node[mb] (b) at (2.75,.72) {CLIP B list};
+\node[mb] (c) at (2.75,.19) {CLIP C list};
+\node[mx] (f) at (5,.72) {RRF};
+\node[lessonplain] (o) at (6.45,.72) {merged\\list};
+\draw[semithick,draw=accent](1.05,.72)--(1.45,.72); \draw[ma](1.45,.72)|-(a.west); \draw[ma](1.45,.72)--(b.west); \draw[ma](1.45,.72)|-(c.west);
+\draw[ma](a.east)--(f); \draw[ma](b)--(f); \draw[ma](c.east)--(f); \draw[ma](f)--(o);
+
 \end{tikzpicture}}
 {Dev R@50 $\approx$ no change.}
 {the backbones agree on the easy cases; the missed answers sit deep in every list.}
-
+\par\vspace{1mm}
 \card{Rewriting the request first}
-{\begin{tikzpicture}[node distance=3mm]
- \node[mb](a){``cheaper''}; \node[mx,right=of a](b){LLM rewrite};
- \node[mb,right=of b](c){richer English caption}; \node[mb,right=of c](d){CLIP text};
- \draw[ma](a)--(b); \draw[ma](b)--(c); \draw[ma](c)--(d);
+{\begin{tikzpicture}[x=0.94cm,y=0.82cm]
+\path[use as bounding box] (0,0) rectangle (7.05,1.90);
+\node[lessonlabel] at (0,1.77) {\strut BEFORE CLIP $\to$ rewrite the text query};
+
+\node[lessonplain] (q) at (1.6,1.13) {similar but cheaper,\\40k--50k, still Pond's};
+\node[mx] (llm) at (4.9,1.13) {LLM rewrite};
+\node[mb] (cap) at (4.9,.28) {richer English caption};
+\node[mb] (enc) at (1.5,.28) {CLIP text encoder};
+\draw[ma](q)--(llm); \draw[ma](llm)--(cap); \draw[ma](cap)--(enc);
+
 \end{tikzpicture}}
 {Dev $\approx$ no change.}
 {the extra words did not move the query toward the answer.}
 \hfill
 \card{Brand in the embedding; high name weight}
-{\begin{tikzpicture}[node distance=3mm]
- \node[mb](a){image vec}; \node[mb,right=1mm of a](b){$+$ brand / name vec};
- \node[mx,right=of b](f){blend}; \node[mb,right=of f](o){item vec};
- \draw[ma](b)--(f); \draw[ma](f)--(o);
+{\begin{tikzpicture}[x=0.94cm,y=0.82cm]
+\path[use as bounding box] (0,0) rectangle (7.05,1.90);
+\node[lessonlabel] at (0,1.77) {\strut CATALOGUE ENCODING $\to$ change each item vector};
+
+\node[lessonplain] (im) at (.4,1.12) {\lessonphoto{item}};
+\node[mb] (iv) at (2,1.12) {image vector};
+\node[mb] (nv) at (1.75,.25) {brand / name vector};
+\node[mx] (blend) at (4.95,.7) {blend\\high name weight};
+\node[lessonplain] (out) at (6.7,.7) {item\\vector};
+\draw[ma](im)--(iv); \draw[ma](iv.east)--(blend); \draw[ma](nv.east)--(blend); \draw[ma](blend)--(out);
+
 \end{tikzpicture}}
 {Dev \textcolor{neg}{went down}.}
 {blending a brand into a vector dilutes it; an exact match is a better use.}
@@ -210,41 +295,66 @@ could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely 
 
 \begin{frame}{Lesson 1 --- Most of what we tried did not work (2/2)}
 \card{Symbolic brand-union (Run5)}
-{\begin{tikzpicture}[node distance=3mm]
- \node[mb](a){brand in request}; \node[mb,right=of a](b){all products of brand};
- \node[mx,right=of b](c){$\cup$ visual list};
- \draw[ma](a)--(b); \draw[ma](b)--(c);
+{\begin{tikzpicture}[x=0.94cm,y=0.82cm]
+\path[use as bounding box] (0,0) rectangle (7.05,1.90);
+\node[lessonlabel] at (0,1.77) {\strut CANDIDATE POOL $\to$ add products by brand};
+
+\node[mb] (brand) at (1.5,1.14) {brand from request};
+\node[mb] (all) at (4.5,1.14) {all catalogue\\products of brand};
+\node[lessonplain] (vis) at (1.6,.25) {visual candidate list};
+\node[mx] (union) at (4.5,.25) {$\cup$ union};
+\node[lessonplain] (out) at (6.3,.25) {candidate\\pool};
+\draw[ma](brand)--(all); \draw[ma](all)--(union); \draw[ma](vis)--(union); \draw[ma](union)--(out);
+
 \end{tikzpicture}}
 {Part of the best Dev configuration, but added \textcolor{neg}{\textbf{no candidates}} on the official topics.}
 {brand resolution is the bottleneck (weakest Dev rule, $\approx$0.12).}
 \hfill
 \card{Format / claim as hard filters}
-{\begin{tikzpicture}[node distance=3mm]
- \node[mb](a){same brand}; \node[mb,right=of a](b){$\cap$ ``gel'' / ``acne''};
- \node[mx,right=of b](c){$\approx$ empty pool};
- \draw[ma](a)--(b); \draw[ma](b)--(c);
+{\begin{tikzpicture}[x=0.94cm,y=0.82cm]
+\path[use as bounding box] (0,0) rectangle (7.05,1.90);
+\node[lessonlabel] at (0,1.77) {\strut CANDIDATE POOL $\to$ require both matches};
+
+\node[lessonplain] (pool) at (.85,.85) {\lessonpool\\candidates};
+\node[mx] (filter) at (3.65,.85) {same brand\\AND ``gel'' / ``acne''};
+\node[lessonplain,text=neg] (out) at (6.25,.85) {{\Large $\varnothing$}\\empty pool};
+\draw[ma](pool)--(filter); \draw[ma,draw=neg](filter)--(out);
+
 \end{tikzpicture}}
 {The candidate pool collapses.}
 {brand $\cap$ keyword is too strict.}
-
+\par\vspace{1mm}
 \card{Format / claim as soft bonuses}
-{\begin{tikzpicture}[node distance=3mm]
- \node[mb](a){brand $+$ price}; \node[mx,right=of a](b){$+$ keyword bonus};
- \node[mb,right=of b](c){score};
- \draw[ma](a)--(b); \draw[ma](b)--(c);
+{\begin{tikzpicture}[x=0.94cm,y=0.82cm]
+\path[use as bounding box] (0,0) rectangle (7.05,1.90);
+\node[lessonlabel] at (0,1.77) {\strut METADATA RANKING $\to$ change the score};
+
+\node[mb] (base) at (1.35,1.08) {brand + price\\score};
+\node[mx] (bonus) at (4.05,1.08) {$+$ keyword bonus\\``gel'' / ``acne''};
+\node[lessonplain] (score) at (6.3,1.08) {new\\score};
+\node[lessonplain] at (3.4,.23) {\lessonpool\quad re-order candidates};
+\draw[ma](base)--(bonus); \draw[ma](bonus)--(score);
+
 \end{tikzpicture}}
 {Dev metadata-only 0.232 $\to$ \textcolor{neg}{0.211}.}
 {keyword matches add more noise than signal.}
 \hfill
 \card{MagicLens as Stage-1 encoder}
-{\begin{tikzpicture}[node distance=3mm]
- \node[mb](a){weights $+$ adapter}; \node[mx,right=of a](b){2024 JAX env};
- \node[mb,right=of b](c){never ran};
- \draw[ma](a)--(b); \draw[ma](b)--(c);
+{\begin{tikzpicture}[x=0.94cm,y=0.82cm]
+\path[use as bounding box] (0,0) rectangle (7.05,1.90);
+\node[lessonlabel] at (0,1.77) {\strut STAGE-1 ENCODER $\to$ blocked before retrieval};
+
+\node[mb] (load) at (1.3,1.05) {MagicLens weights\\+ adapter};
+\node[mx] (env) at (4,1.05) {2024 JAX\\environment};
+\node[lessonplain,text=neg] (stop) at (6.25,1.05) {{\Large $\times$}\\never ran};
+\node[lessonplain] at (3.5,.23) {image + request\quad $\dashrightarrow$\quad retrieval};
+\draw[ma](load)--(env); \draw[ma,draw=neg](env)--(stop);
+
 \end{tikzpicture}}
 {Blocked infrastructure, not a measured result.}
 {could not rebuild the authors' exact environment.}
 \end{frame}
+
 
 % ------------------------------------------------------------------
 \begin{frame}{Lesson 2 --- Reranking did not clearly help}

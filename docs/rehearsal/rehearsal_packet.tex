@@ -39,7 +39,7 @@ Items marked \inpaper{} are safe to quote.
   \item \textbf{Talk slot:} 8 minutes total = \textbf{6 min talk + 2 min Q\&A}, hybrid CAMEO
         session (organizers' email of 27 Oct). Program:
         \url{https://research.nii.ac.jp/ntcir/ntcir-19/program20261016.html}.
-  \item \textbf{Slides:} \texttt{docs/slides/retrank\_cameo\_slides.pdf} --- 10 slides, 16:9.
+  \item \textbf{Slides:} \texttt{docs/slides/retrank\_cameo\_slides.pdf} --- 11 slides, 16:9.
         Target \textbf{5:40--5:50} so you never get cut off.
   \item \textbf{Poster:} \texttt{docs/poster/NTCIR19-CAMEO-MagnaniA-poster.pdf} --- A0 portrait,
         fonts embedded. \textbf{Upload deadline was 27 Nov (AoE)} --- confirm you have the upload receipt; if not, email \texttt{ntc19-poster@nii.ac.jp}. Form:
@@ -158,76 +158,59 @@ vector and a text vector.
 
 %=====================================================================
 \section{The 6-minute talk script}
-About 125 words per minute; ten slides, so keep moving. Slides 5--6 are scan slides:
+About 125 words per minute; eleven slides, so keep moving. Slides 6--7 are scan slides:
 name each attempt in one line, do not read the cards.
 
 \begin{say}{Slide 1 --- Title \hfill 0:00--0:10}
-Hi, I'm Alessandro Magnani, team retrank. This is an honest report: most of what we tried
-did not work, and I'll show you the evidence.
+Hi, I'm Alessandro Magnani, team retrank. This is an honest report: most of what we tried did not work, and I'll show you the evidence.
 \end{say}
 
-\begin{say}{Slide 2 --- Thanks \hfill 0:10--0:25}
-First, thank you to the NTCIR-19 organisers, to the CAMEO organisers for building the task,
-the catalogue and the topics, and to the assessors, whose judgments are the scores that count.
+\begin{say}{Slide 2 --- Thanks \hfill 0:10--0:20}
+First, thank you to the NTCIR-19 organisers, to the CAMEO organisers for the task, the catalogue and the topics, and to the assessors, whose judgments are the scores that count.
 \end{say}
 
-\begin{say}{Slide 3 --- Task and yardsticks \hfill 0:25--1:00}
-A photo of a product plus a shopper's request --- ``same but cheaper'', ``a gel cleanser from
-brand X'' --- and we rank 4,086 Vietnamese skincare products. Twenty official topics, judged by
-people. Because there were no labels, we built our own dev set from templates, with one exact
-answer per query. Keep that in mind: it is synthetic, and it will matter later.
+\begin{say}{Slide 3 --- Task and yardsticks \hfill 0:20--0:50}
+A photo of a product plus a shopper's request, like ``same but cheaper'', and we rank 4,086 Vietnamese skincare products. Twenty official topics, judged by people after submission. I'll quote three yardsticks that are not comparable: our own dev set, a Claude judge as a proxy, and the official human scores.
 \end{say}
 
-\begin{say}{Slide 4 --- Our best retrieval \hfill 1:00--1:50}
-Our best retrieval is simple. Top row: the reference photo and the request text each go through
-CLIP ViT-bigG, and we add the two vectors. Bottom row: each product's photo and its name go
-through the same CLIP, mixed 0.8 image, 0.2 name. Then cosine similarity over the whole
-catalogue. No training, and no price or brand fields. It isn't new --- it's plain CLIP
-composition on the largest open CLIP we could run --- and it still misses the answer for most
-dev queries.
+\begin{say}{Slide 4 --- Our synthetic dev set \hfill 0:50--1:35}
+Why build our own? The official topics had no labels until after submission, so we could not measure anything. We needed many queries with a known answer.
+
+Two ways. Top: templates. A rule takes a reference product, here a Naturie product at 379k, picks the cheapest product of the same brand, and fills a sentence: ``same brand but cheaper, around 49k''. That gives exactly one correct answer. Five rules, 429 queries. Bottom: Claude Sonnet sees two similar-looking products and writes a natural request from one to the other; we keep it only if it is confident. Together, 2,083 queries.
+
+Keep in mind: the answer is our idea of the answer, and there are only 40 price queries.
 \end{say}
 
-\begin{say}{Slides 5--6 --- What did not work \hfill 1:50--3:00}
-Lesson one: most of what we tried did not work. The published SEARLE baseline reached a
-third of bigG's recall. Ensembling backbones changed nothing: they agree on easy cases and miss
-the same hard ones. Rewriting the request into a richer caption changed nothing. Putting brand
-into the embedding made it worse.
-
-Next slide. Our symbolic brand lookup added no candidates on the official topics. Format and
-claim keywords as filters emptied the pool, and as bonuses they lowered the score.
-MagicLens we could not even run.
+\begin{say}{Slide 5 --- Our best retrieval \hfill 1:35--2:15}
+Our best retrieval is simple. The reference photo and the request text each go through CLIP ViT-bigG, and we add the two vectors. Each product's photo and name go through the same CLIP, 0.8 image, 0.2 name. Cosine over the catalogue. No training, no price or brand fields. Not new, and it still misses the answer for most dev queries.
 \end{say}
 
-\begin{say}{Slide 7 --- Reranking \hfill 3:00--3:50}
-Lesson two: reranking did not clearly help. On the official topics, three different VLM
-rerankers on the same pool were 0.03 apart --- not significant. On dev, reranking our metadata
-pool lowered the score. And we never submitted a run without reranking, so we cannot claim it
-helped. To be fair, single topics swing up to 0.22, and on a visual pool it moved the right item
-up more often than down.
+\begin{say}{Slide 6 --- What did not work (1/2) \hfill 2:15--2:45}
+Lesson one: most of what we tried did not work. The published SEARLE baseline reached a third of bigG's recall. Ensembling backbones changed nothing. Rewriting the request changed nothing. Putting brand into the embedding made it worse.
 \end{say}
 
-\begin{say}{Slide 8 --- Synthetic vs.\ real \hfill 3:50--4:50}
-Lesson three. On our templated dev set, metadata --- mostly price --- looked like a clear win:
-recall at 50 from 0.44 to 0.53. So we built our strategy around it. Away from the templates it
-shrank: with extracted fields, with free-form requests where it was neutral, and officially,
-where our metadata run and our non-metadata run finish 0.005 apart. And the price-band topics we
-designed for were our hardest. Our templates encoded our own idea of the answer.
+\begin{say}{Slide 7 --- What did not work (2/2) \hfill 2:45--3:10}
+Our symbolic brand lookup added no candidates on the official topics. Format and claim keywords as filters emptied the pool, and as bonuses they lowered the score. MagicLens we could not run.
 \end{say}
 
-\begin{say}{Slide 9 --- What moved the score \hfill 4:50--5:30}
-What did move the official score was the bigger CLIP. Same reranker, bigG candidates instead
-of SEARLE: plus 0.08 and plus 0.10. That put us third of five, with the top four within 0.019,
-so I wouldn't read anything into second to fourth.
+\begin{say}{Slide 8 --- Reranking \hfill 3:10--3:55}
+Lesson two: reranking did not clearly help. Three VLM rerankers on the same pool were 0.03 apart, not significant. On dev, reranking our metadata pool lowered the score. And we never submitted a run without reranking, so we cannot claim it helped. [To be fair, single topics swing up to 0.22.]
 \end{say}
 
-\begin{say}{Slide 10 --- Advice \hfill 5:30--6:00}
-So, what I'd tell another team: get the candidates right first; use a synthetic dev set to
-iterate, not to decide; and don't expect much from the reranker choice. All our negative results
-are in the paper. Thank you.
+\begin{say}{Slide 9 --- Synthetic vs real \hfill 3:55--4:50}
+Lesson three. On the templated dev set, metadata, mostly price, looked like a clear win: recall at 50 from 0.44 to 0.53. So we built our strategy around it. Away from the templates it shrank: with extracted fields, on free-form requests where it was neutral, and officially, where our metadata run and our non-metadata run finish 0.005 apart. The price-band topics we designed for were our hardest.
 \end{say}
 
-\textbf{If you're behind:} at 3:00 you should be on Slide 7. If late, cut the ``to be fair''
-sentence on Slide 7 and the MagicLens line on Slide 6.
+\begin{say}{Slide 10 --- What moved the score \hfill 4:50--5:30}
+What did move the official score was the bigger CLIP. Same reranker, bigG candidates instead of SEARLE: plus 0.08 and plus 0.10. Third of five, with the top four within 0.019, so I wouldn't read anything into second to fourth.
+\end{say}
+
+\begin{say}{Slide 11 --- Advice \hfill 5:30--6:00}
+What I'd tell another team: get the candidates right first; use a synthetic dev set to iterate, not to decide; don't expect much from the reranker choice. Our negative results are in the paper. Thank you.
+\end{say}
+
+\textbf{If you're behind:} at 3:10 you should be on Slide 8. If late, cut the ``to be fair''
+sentence on Slide 8 and the MagicLens line on Slide 7.
 
 \begin{caution}
 \textbf{Humble, not self-defeating.} Say ``did not clearly help'' and ``we cannot show'', not

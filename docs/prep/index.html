@@ -466,48 +466,41 @@ g(p) = exp(−ρ² / 2σ²),  ρ = |price_p − price_t| / max(price_t, 1),  σ 
 
 <!-- ============================================================ -->
 <h2 id="talk">The talk: slides and script</h2>
-<p>Target <b>about 6:00</b>, ten slides, so keep moving. Checkpoint: be on Slide 7 (reranking) by 3:00. If late, drop the bracketed “to be fair” sentence on Slide 7 and the MagicLens line on Slide 6. Tone: humble, not self-defeating. Say “did not clearly help” and “we cannot show”, never “useless”; state the bigG gain plainly.</p>
+<p>Target <b>about 6:00</b>, eleven slides, so keep moving. Checkpoint: be on Slide 8 (reranking) by 3:10. If late, drop the bracketed “to be fair” sentence on Slide 8 and the MagicLens line on Slide 7. Tone: humble, not self-defeating. Say “did not clearly help” and “we cannot show”, never “useless”; state the bigG gain plainly.</p>
 
 <div class="slides">
 <figure><img src="slide-1.jpg" alt="Slide 1: Title" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 1 · Title</span><span>0:00–0:10</span></div>
-<p>Hi, I'm Alessandro Magnani, team retrank. This is an honest report: most of what we tried did not work, and I'll show you the evidence.</p></div>
+<div class="say"><div class="lbl"><span>Slide 1 · Title</span><span>0:00–0:10</span></div><p>Hi, I'm Alessandro Magnani, team retrank. This is an honest report: most of what we tried did not work, and I'll show you the evidence.</p></div>
 
 <figure><img src="slide-2.jpg" alt="Slide 2: Thanks" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 2 · Thanks</span><span>0:10–0:25</span></div>
-<p>First, thank you to the NTCIR-19 organisers, to the CAMEO organisers for building the task, the catalogue and the topics, and to the assessors, whose judgments are the scores that count.</p></div>
+<div class="say"><div class="lbl"><span>Slide 2 · Thanks</span><span>0:10–0:20</span></div><p>First, thank you to the NTCIR-19 organisers, to the CAMEO organisers for the task, the catalogue and the topics, and to the assessors, whose judgments are the scores that count.</p></div>
 
 <figure><img src="slide-3.jpg" alt="Slide 3: Task and yardsticks" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 3 · Task and yardsticks</span><span>0:25–1:00</span></div>
-<p>A photo of a product plus a shopper's request, like “same but cheaper” or “a gel cleanser from brand X”, and we rank 4,086 Vietnamese skincare products. Twenty official topics, judged by people. Because there were no labels, we built our own dev set from templates, with one exact answer per query. Keep that in mind: it is synthetic, and it will matter later.</p></div>
+<div class="say"><div class="lbl"><span>Slide 3 · Task and yardsticks</span><span>0:20–0:50</span></div><p>A photo of a product plus a shopper's request, like “same but cheaper”, and we rank 4,086 Vietnamese skincare products. Twenty official topics, judged by people after submission. I'll quote three yardsticks that are not comparable: our own dev set, a Claude judge as a proxy, and the official human scores.</p></div>
 
-<figure><img src="slide-4.jpg" alt="Slide 4: Our best retrieval" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 4 · Our best retrieval</span><span>1:00–1:50</span></div>
-<p>Our best retrieval is simple. Top row: the reference photo and the request text each go through CLIP ViT-bigG, and we add the two vectors. Bottom row: each product's photo and its name go through the same CLIP, mixed 0.8 image, 0.2 name. Then cosine similarity over the whole catalogue. No training, and no price or brand fields. It isn't new, it's plain CLIP composition on the largest open CLIP we could run, and it still misses the answer for most dev queries.</p></div>
+<figure><img src="slide-4.jpg" alt="Slide 4: Our synthetic dev set" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 4 · Our synthetic dev set</span><span>0:50–1:35</span></div><p>Why build our own? The official topics had no labels until after submission, so we could not measure anything. We needed many queries with a known answer.</p><p>Two ways. Top: templates. A rule takes a reference product, here a Naturie product at 379k, picks the cheapest product of the same brand, and fills a sentence: “same brand but cheaper, around 49k”. That gives exactly one correct answer. Five rules, 429 queries. Bottom: Claude Sonnet sees two similar-looking products and writes a natural request from one to the other; we keep it only if it is confident. Together, 2,083 queries.</p><p>Keep in mind: the answer is our idea of the answer, and there are only 40 price queries.</p></div>
 
-<figure><img src="slide-5.jpg" alt="Slide 5: What did not work (1/2)" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 5 · What did not work (1/2)</span><span>1:50–2:25</span></div>
-<p>Lesson one: most of what we tried did not work. The published SEARLE baseline reached a third of bigG's recall. Ensembling backbones changed nothing: they agree on easy cases and miss the same hard ones. Rewriting the request into a richer caption changed nothing. Putting brand into the embedding made it worse.</p></div>
+<figure><img src="slide-5.jpg" alt="Slide 5: Our best retrieval" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 5 · Our best retrieval</span><span>1:35–2:15</span></div><p>Our best retrieval is simple. The reference photo and the request text each go through CLIP ViT-bigG, and we add the two vectors. Each product's photo and name go through the same CLIP, 0.8 image, 0.2 name. Cosine over the catalogue. No training, no price or brand fields. Not new, and it still misses the answer for most dev queries.</p></div>
 
-<figure><img src="slide-6.jpg" alt="Slide 6: What did not work (2/2)" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 6 · What did not work (2/2)</span><span>2:25–3:00</span></div>
-<p>Our symbolic brand lookup added no candidates on the official topics. Format and claim keywords as filters emptied the pool, and as bonuses they lowered the score. MagicLens we could not even run.</p></div>
+<figure><img src="slide-6.jpg" alt="Slide 6: What did not work (1/2)" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 6 · What did not work (1/2)</span><span>2:15–2:45</span></div><p>Lesson one: most of what we tried did not work. The published SEARLE baseline reached a third of bigG's recall. Ensembling backbones changed nothing. Rewriting the request changed nothing. Putting brand into the embedding made it worse.</p></div>
 
-<figure><img src="slide-7.jpg" alt="Slide 7: Reranking" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 7 · Reranking</span><span>3:00–3:50</span></div>
-<p>Lesson two: reranking did not clearly help. On the official topics, three different VLM rerankers on the same pool were 0.03 apart, not significant. On dev, reranking our metadata pool lowered the score. And we never submitted a run without reranking, so we cannot claim it helped. [To be fair, single topics swing up to 0.22, and on a visual pool it moved the right item up more often than down.]</p></div>
+<figure><img src="slide-7.jpg" alt="Slide 7: What did not work (2/2)" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 7 · What did not work (2/2)</span><span>2:45–3:10</span></div><p>Our symbolic brand lookup added no candidates on the official topics. Format and claim keywords as filters emptied the pool, and as bonuses they lowered the score. MagicLens we could not run.</p></div>
 
-<figure><img src="slide-8.jpg" alt="Slide 8: Synthetic vs real" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 8 · Synthetic vs real</span><span>3:50–4:50</span></div>
-<p>Lesson three. On our templated dev set, metadata, mostly price, looked like a clear win: recall at 50 from 0.44 to 0.53. So we built our strategy around it. Away from the templates it shrank: with extracted fields, with free-form requests where it was neutral, and officially, where our metadata run and our non-metadata run finish 0.005 apart. And the price-band topics we designed for were our hardest. Our templates encoded our own idea of the answer.</p></div>
+<figure><img src="slide-8.jpg" alt="Slide 8: Reranking" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 8 · Reranking</span><span>3:10–3:55</span></div><p>Lesson two: reranking did not clearly help. Three VLM rerankers on the same pool were 0.03 apart, not significant. On dev, reranking our metadata pool lowered the score. And we never submitted a run without reranking, so we cannot claim it helped. [To be fair, single topics swing up to 0.22.]</p></div>
 
-<figure><img src="slide-9.jpg" alt="Slide 9: What moved the score" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 9 · What moved the score</span><span>4:50–5:30</span></div>
-<p>What did move the official score was the bigger CLIP. Same reranker, bigG candidates instead of SEARLE: plus 0.08 and plus 0.10. That put us third of five, with the top four within 0.019, so I wouldn't read anything into second to fourth.</p></div>
+<figure><img src="slide-9.jpg" alt="Slide 9: Synthetic vs real" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 9 · Synthetic vs real</span><span>3:55–4:50</span></div><p>Lesson three. On the templated dev set, metadata, mostly price, looked like a clear win: recall at 50 from 0.44 to 0.53. So we built our strategy around it. Away from the templates it shrank: with extracted fields, on free-form requests where it was neutral, and officially, where our metadata run and our non-metadata run finish 0.005 apart. The price-band topics we designed for were our hardest.</p></div>
 
-<figure><img src="slide-10.jpg" alt="Slide 10: Advice" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 10 · Advice</span><span>5:30–6:00</span></div>
-<p>So, what I'd tell another team: get the candidates right first; use a synthetic dev set to iterate, not to decide; and don't expect much from the reranker choice. All our negative results are in the paper. Thank you.</p></div>
+<figure><img src="slide-10.jpg" alt="Slide 10: What moved the score" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 10 · What moved the score</span><span>4:50–5:30</span></div><p>What did move the official score was the bigger CLIP. Same reranker, bigG candidates instead of SEARLE: plus 0.08 and plus 0.10. Third of five, with the top four within 0.019, so I wouldn't read anything into second to fourth.</p></div>
+
+<figure><img src="slide-11.jpg" alt="Slide 11: Advice" loading="lazy"></figure>
+<div class="say"><div class="lbl"><span>Slide 11 · Advice</span><span>5:30–6:00</span></div><p>What I'd tell another team: get the candidates right first; use a synthetic dev set to iterate, not to decide; don't expect much from the reranker choice. Our negative results are in the paper. Thank you.</p></div>
 
 </div>
 
