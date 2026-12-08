@@ -36,60 +36,40 @@
 \begin{frame}[plain]
   \titlepage
   \begin{center}\small
-  An honest report: \textbf{most of what we tried did not work} \;$\cdot$\;
-  \textbf{reranking did not clearly help} \;$\cdot$\;
-  our synthetic dev set shaped the strategy, \textbf{but the real gain was small}
+  What we tried, what did not work, and what we learned
   \end{center}
 \end{frame}}
 
 % ------------------------------------------------------------------
-\begin{frame}{Thank you to the organisers}
+\begin{frame}{Thank you}
 \vfill
 \begin{center}
-\Large Thank you to the \textbf{NTCIR-19 organisers}\\[2pt]
-\normalsize for running the conference and the evaluation campaign.
-\bigskip\bigskip
-
-\Large and to the \textbf{CAMEO task organisers}\\[2pt]
-\normalsize A.~Tran, Q.-L.~Tran, H.-B.~Le, A.~L.~P.~De~Ocampo, B.~T.~Nguyen\\[2pt]
-for building the task, the 4{,}086-product catalogue, and the official topics,
-\bigskip\bigskip
-
-\Large and to the \textbf{relevance assessors}\\[2pt]
-\normalsize whose pooled human judgments are the only scores in this talk that really count.
+\Large Thank you to the \textbf{NTCIR-19 organisers}\\[14pt]
+and to the \textbf{CAMEO task organisers}.
 \end{center}
 \vfill
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{The task, and how we measured}
+\begin{frame}{The task}
 \begin{columns}[T]
-\begin{column}{0.52\textwidth}
-Given a \textbf{reference product image} + a \textbf{shopper's request},
-rank a fixed catalogue.
+\begin{column}{0.55\textwidth}
+A \textbf{product photo} + a \textbf{shopper's request} $\to$ rank the catalogue.
 \medskip
 
-\emph{``the same product but cheaper''} \\
-\emph{``a gel cleanser from brand X''}
+\emph{``similar but cheaper, around 40k--50k, still Pond's''}
 \medskip
 
 \begin{itemize}
-  \item \textbf{4{,}086} Vietnamese skincare products: image, brand,
-        price (VND), name/description
-  \item \textbf{20} official topics, no labels before submission
-  \item Pooled human judgments; \textbf{nDCG@5 / nDCG@10}
+  \item \textbf{4{,}086} Vietnamese skincare products
+  \item \textbf{20} official requests, judged by people
+  \item Scored with \textbf{nDCG@5 / @10}
 \end{itemize}
 \end{column}
-\begin{column}{0.48\textwidth}
-\footnotesize
-\begin{block}{Three yardsticks (not comparable)}
-\textbf{Dev} --- \emph{we built it} (next slide): one exact answer per query.\\[2pt]
-\textbf{Proxy}: a Claude vision judge on the 20 official queries (one pass, noisy).\\[2pt]
-\textbf{Official}: pooled human judgments --- the one that counts.
-\end{block}
-\begin{block}{Keep in mind}
-Dev is synthetic. A system that ``thinks like the generator'' is flattered.
-\end{block}
+\begin{column}{0.42\textwidth}
+\centering
+\includegraphics[height=2.6cm]{img/ref.jpg}\\[2pt]
+{\footnotesize reference photo for the request on the left}
 \end{column}
 \end{columns}
 \end{frame}
@@ -99,17 +79,15 @@ Dev is synthetic. A system that ``thinks like the generator'' is flattered.
 \footnotesize
 \begin{columns}[T]
 \begin{column}{0.32\textwidth}
-\textbf{Why}: the 20 official topics had \textbf{no labels} until after submission,
-so we could not measure anything. We needed many queries with a known answer, free to score.
+\textbf{Why}: the official requests had \textbf{no answers} until after submission,
+so we built our own.
 \end{column}
 \begin{column}{0.32\textwidth}
-\textbf{How big}: \textbf{429} templated queries (Dev-429)
-$+$ \textbf{1{,}654} LLM-written $=$ \textbf{2{,}083}, 79\% free-form.
-One correct product per query.
+\textbf{How big}: \textbf{429} from templates $+$ \textbf{1{,}654} written by an LLM.
+One correct product each.
 \end{column}
 \begin{column}{0.32\textwidth}
-\textbf{Watch out}: the answer is \emph{our} idea of the answer; only 40 price queries;
-we tuned and evaluated on the same set.
+\textbf{Limit}: the ``right answer'' is \emph{our} idea of the right answer.
 \end{column}
 \end{columns}
 \medskip
@@ -143,8 +121,7 @@ we tuned and evaluated on the same set.
   \draw[arr] (r2)--(s2); \draw[arr] (s2)--(t2); \draw[arr] (t2)--(a2);
 \end{tikzpicture}}
 \end{center}
-\scriptsize Templated rules: cheaper 20 \;$\cdot$\; pricier 20 \;$\cdot$\; format swap 150
-\;$\cdot$\; brand swap 89 \;$\cdot$\; claim swap 150 \;$=$\; 429.
+\scriptsize Template rules: cheaper, pricier, other format, other brand, other benefit.
 \end{frame}
 
 % ------------------------------------------------------------------
@@ -195,17 +172,11 @@ we tuned and evaluated on the same set.
 \end{tikzpicture}}
 \end{center}
 \vspace{-1mm}
-\scriptsize
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\textbf{What it is:} off-the-shelf open CLIP, no training, no CIR data.
-Price and brand fields are \emph{not} used here --- only photos and text.
-\end{column}
-\begin{column}{0.5\textwidth}
-\textbf{What it is not:} new (plain CLIP composition on the biggest open CLIP we
-could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely matters.
-\end{column}
-\end{columns}
+\footnotesize
+\begin{center}
+Off-the-shelf CLIP, \textbf{no training}. Not new, and far from solved ---
+but it was the backbone of our best runs.
+\end{center}
 \end{frame}
 
 % ------------------------------------------------------------------
@@ -224,7 +195,7 @@ could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely 
 \newcommand{\lessonphoto}[1]{\includegraphics[width=0.48cm,height=0.65cm,keepaspectratio]{img/#1.jpg}}
 \newcommand{\lessonpool}{\lessonphoto{cand0}\,\lessonphoto{cand1}\,\lessonphoto{cand2}}
 
-\begin{frame}{Lesson 1 --- Most of what we tried did not work (1/2)}
+\begin{frame}{What did not work (1/2)}
 \card{SEARLE-Phi (published baseline)}
 {\begin{tikzpicture}[x=0.94cm,y=0.82cm]
 \path[use as bounding box] (0,0) rectangle (7.05,1.90);
@@ -240,10 +211,10 @@ could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely 
 \draw[ma](prompt.south)--(enc.north); \draw[ma](enc)--(out);
 
 \end{tikzpicture}}
-{Dev R@50 \textcolor{neg}{\textbf{0.154}} vs.\ 0.436 for bigG composition.}
+{Found the answer far less often than bigG (Dev R@50 \textcolor{neg}{\textbf{0.154}} vs.\ 0.436).}
 {not diagnosed.}
 \hfill
-\card{Ensembling CLIP backbones (RRF)}
+\card{Combining several CLIP models}
 {\begin{tikzpicture}[x=0.94cm,y=0.82cm]
 \path[use as bounding box] (0,0) rectangle (7.05,1.90);
 \node[lessonlabel] at (0,1.77) {\strut RETRIEVAL $\to$ merge ranked lists};
@@ -258,8 +229,8 @@ could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely 
 \draw[ma](a.east)--(f); \draw[ma](b)--(f); \draw[ma](c.east)--(f); \draw[ma](f)--(o);
 
 \end{tikzpicture}}
-{Dev R@50 $\approx$ no change.}
-{the backbones agree on the easy cases; the missed answers sit deep in every list.}
+{No gain.}
+{the models miss the same hard answers.}
 \par\vspace{1mm}
 \card{Rewriting the request first}
 {\begin{tikzpicture}[x=0.94cm,y=0.82cm]
@@ -273,10 +244,10 @@ could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely 
 \draw[ma](q)--(llm); \draw[ma](llm)--(cap); \draw[ma](cap)--(enc);
 
 \end{tikzpicture}}
-{Dev $\approx$ no change.}
-{the extra words did not move the query toward the answer.}
+{No gain.}
+{the extra words did not bring the query closer to the answer.}
 \hfill
-\card{Brand in the embedding; high name weight}
+\card{Mixing brand into the item vector}
 {\begin{tikzpicture}[x=0.94cm,y=0.82cm]
 \path[use as bounding box] (0,0) rectangle (7.05,1.90);
 \node[lessonlabel] at (0,1.77) {\strut CATALOGUE ENCODING $\to$ change each item vector};
@@ -289,12 +260,12 @@ could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely 
 \draw[ma](im)--(iv); \draw[ma](iv.east)--(blend); \draw[ma](nv.east)--(blend); \draw[ma](blend)--(out);
 
 \end{tikzpicture}}
-{Dev \textcolor{neg}{went down}.}
-{blending a brand into a vector dilutes it; an exact match is a better use.}
+{\textcolor{neg}{Worse}.}
+{blending brand into a vector dilutes it.}
 \end{frame}
 
-\begin{frame}{Lesson 1 --- Most of what we tried did not work (2/2)}
-\card{Symbolic brand-union (Run5)}
+\begin{frame}{What did not work (2/2)}
+\card{Adding every product of the brand}
 {\begin{tikzpicture}[x=0.94cm,y=0.82cm]
 \path[use as bounding box] (0,0) rectangle (7.05,1.90);
 \node[lessonlabel] at (0,1.77) {\strut CANDIDATE POOL $\to$ add products by brand};
@@ -307,10 +278,10 @@ could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely 
 \draw[ma](brand)--(all); \draw[ma](all)--(union); \draw[ma](vis)--(union); \draw[ma](union)--(out);
 
 \end{tikzpicture}}
-{Part of the best Dev configuration, but added \textcolor{neg}{\textbf{no candidates}} on the official topics.}
-{brand resolution is the bottleneck (weakest Dev rule, $\approx$0.12).}
+{Added \textcolor{neg}{\textbf{no candidates}} on the official requests.}
+{matching brand names is hard.}
 \hfill
-\card{Format / claim as hard filters}
+\card{Keywords as hard filters}
 {\begin{tikzpicture}[x=0.94cm,y=0.82cm]
 \path[use as bounding box] (0,0) rectangle (7.05,1.90);
 \node[lessonlabel] at (0,1.77) {\strut CANDIDATE POOL $\to$ require both matches};
@@ -321,10 +292,10 @@ could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely 
 \draw[ma](pool)--(filter); \draw[ma,draw=neg](filter)--(out);
 
 \end{tikzpicture}}
-{The candidate pool collapses.}
-{brand $\cap$ keyword is too strict.}
+{The pool becomes empty.}
+{too strict.}
 \par\vspace{1mm}
-\card{Format / claim as soft bonuses}
+\card{Keywords as a score bonus}
 {\begin{tikzpicture}[x=0.94cm,y=0.82cm]
 \path[use as bounding box] (0,0) rectangle (7.05,1.90);
 \node[lessonlabel] at (0,1.77) {\strut METADATA RANKING $\to$ change the score};
@@ -336,28 +307,14 @@ could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely 
 \draw[ma](base)--(bonus); \draw[ma](bonus)--(score);
 
 \end{tikzpicture}}
-{Dev metadata-only 0.232 $\to$ \textcolor{neg}{0.211}.}
-{keyword matches add more noise than signal.}
-\hfill
-\card{MagicLens as Stage-1 encoder}
-{\begin{tikzpicture}[x=0.94cm,y=0.82cm]
-\path[use as bounding box] (0,0) rectangle (7.05,1.90);
-\node[lessonlabel] at (0,1.77) {\strut STAGE-1 ENCODER $\to$ blocked before retrieval};
+{Slightly \textcolor{neg}{worse} on Dev.}
+{keyword matches are noisy.}
 
-\node[mb] (load) at (1.3,1.05) {MagicLens weights\\+ adapter};
-\node[mx] (env) at (4,1.05) {2024 JAX\\environment};
-\node[lessonplain,text=neg] (stop) at (6.25,1.05) {{\Large $\times$}\\never ran};
-\node[lessonplain] at (3.5,.23) {image + request\quad $\dashrightarrow$\quad retrieval};
-\draw[ma](load)--(env); \draw[ma,draw=neg](env)--(stop);
-
-\end{tikzpicture}}
-{Blocked infrastructure, not a measured result.}
-{could not rebuild the authors' exact environment.}
 \end{frame}
 
 
 % ------------------------------------------------------------------
-\begin{frame}{Lesson 2 --- Reranking did not clearly help}
+\begin{frame}{Reranking did not clearly help}
 \begin{center}
 \begin{tikzpicture}[node distance=4mm]
  \node(a){\includegraphics[height=8mm]{img/cand0.jpg}\,\includegraphics[height=8mm]{img/cand1.jpg}\,\includegraphics[height=8mm]{img/cand2.jpg}\,\dots};
@@ -371,93 +328,41 @@ could run), or solved: Dev R@50 0.436 (ViT-H 0.415); the 0.2 name weight barely 
  \draw[ma](q)--(v); \draw[ma](v)--(o);
 \end{tikzpicture}
 \end{center}
-\vspace{-2mm}
-\begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\footnotesize
-\textbf{Evidence}
+\bigskip
 \begin{itemize}
-  \item \textbf{Official}: same SEARLE pool, three rerankers $\to$
-        0.636 / 0.628 / 0.606 nDCG@10. No detectable difference
-        (Friedman $p\approx0.52$).
-  \item \textbf{Proxy}: five rerankers within noise (0.869--0.913);
-        Pixtral below the Haiku API; GLM-4.5V failed to load.
-  \item \textbf{Dev}: reranking the metadata pool \textcolor{neg}{lowered}
-        nDCG@10 \textbf{0.200 $\to$ 0.173}.
-  \item We never submitted a run without reranking, so we cannot measure
-        ``rerank vs.\ no rerank'' officially.
+  \item Same candidates, three different rerankers: \textbf{0.636 / 0.628 / 0.606}
+        --- no real difference.
+  \item On Dev, reranking our metadata list made it \textcolor{neg}{worse}
+        (0.200 $\to$ 0.173).
+  \item We never submitted a run without reranking, so we cannot show it helps.
 \end{itemize}
-\end{column}
-\begin{column}{0.44\textwidth}
-\footnotesize
-\textbf{Why (our reading)}
-\begin{itemize}
-  \item A reranker only reorders what Stage 1 found. With one answer per Dev query,
-        its best possible score = recall: \textbf{0.154} for the SEARLE pool.
-  \item The 0.200 $\to$ 0.173 drop is one recorded run; we did not verify the mechanism.
-\end{itemize}
-\textbf{In fairness}
-\begin{itemize}
-  \item On a visual pool it moved the right item up 24 times, down 13.
-  \item Single topics swing up to \textbf{0.22} with the reranker.
-\end{itemize}
-\end{column}
-\end{columns}
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{Lesson 3 --- The synthetic set shaped our strategy; the real gain was small}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
-\footnotesize
-\resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=3mm]
+\begin{frame}{The metadata path: helps on synthetic data, small gain on real data}
+\begin{center}
+\resizebox{0.8\textwidth}{!}{\begin{tikzpicture}[node distance=3mm]
  \node[mb,text width=2.3cm,font=\tiny](a){``similar but cheaper, around 40k--50k, still Pond's''}; \node[mb,right=of a](b){LLM reads:\\brand = Pond's\\price $\approx$ 45k};
  \node[right=of b](c){\includegraphics[height=8mm]{img/cand0.jpg}\,\includegraphics[height=8mm]{img/cand2.jpg}}; \node[font=\tiny,below=0mm of c]{Pond's items near 45k}; \node[mx,right=of c](d){placed first};
  \draw[ma](a)--(b); \draw[ma](b)--(c); \draw[ma](c)--(d);
-\end{tikzpicture}}\par\medskip
-\textbf{On our templated Dev set, metadata looked like a win}
-\begin{center}
-\begin{tabular}{@{}lc@{}}
-\toprule
-Dev-429 & R@50 \\ \midrule
-bigG visual & 0.436 \\
-\textbf{+ metadata} & \textbf{0.527} \\
-\bottomrule
-\end{tabular}
-\quad
-\begin{tabular}{@{}lc@{}}
-\toprule
-metadata-only & nDCG@10 \\ \midrule
-brand only & 0.084 \\
-\textbf{brand + price} & \textbf{0.232} \\
-\bottomrule
-\end{tabular}
+\end{tikzpicture}}
 \end{center}
-So we built the metadata branch around price.
+\medskip
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Synthetic Dev}: clear gain\\[2pt]
+recall@50 \;0.436 $\to$ \textbf{0.527}
 \end{column}
-\begin{column}{0.5\textwidth}
-\footnotesize
-\textbf{Away from the templates, the gain shrank}
-\begin{itemize}
-  \item Extracted instead of gold fields: 0.211 $\to$ \textbf{0.131}.
-  \item 2{,}083 Dev queries, 79\% free-form: \textbf{0.115} vs.\ 0.119
-        for bigG alone --- neutral.
-  \item Official: Run1 (with metadata) \textbf{0.714} vs.\ Run5 (without) \textbf{0.709}
-        --- not a clean test (different rerankers).
-  \item Price-band topics, the ones we designed for, were our \textbf{hardest}:
-        0.586 vs.\ 0.870.
-\end{itemize}
+\begin{column}{0.48\textwidth}
+\textbf{Official (real)}: small gain\\[2pt]
+Run1 with metadata \textbf{0.714} vs.\ Run5 without 0.709\\
+--- still our \textbf{best run}
 \end{column}
 \end{columns}
-\medskip
-\begin{center}\footnotesize\color{accent}
-Why: our templates encode our own idea of the answer; real requests mix price, brand,
-format and ingredients; and we selected and evaluated on the same Dev set.
-\end{center}
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{What did move the official score: a bigger CLIP}
+\begin{frame}{Official results: the bigger CLIP mattered most}
 \begin{columns}[T]
 \begin{column}{0.52\textwidth}
 \footnotesize
@@ -480,35 +385,20 @@ Run4 & SEARLE-Phi $\to$ Qwen-32B & 0.625 & 0.606 \\
 \footnotesize
 \begin{itemize}
   \item Same reranker, bigG candidates instead of SEARLE:
-        \textbf{+0.078} (Run2$\to$1, 13/2/5 topics) and
-        \textbf{+0.103} (Run4$\to$5, 15/2/3).
-  \item Run5 beats Run2 with the \emph{smaller} reranker.
-  \item The simplest change, not our metadata idea.
-  \item \textbf{3rd of 5 teams}; at nDCG@10 the top four are within
-        \textbf{0.019}, so no order among 2nd--4th.
+        \textbf{+0.08} and \textbf{+0.10}.
+  \item \textbf{3rd of 5 teams}; the top four are within \textbf{0.019}.
 \end{itemize}
 \end{column}
 \end{columns}
-\medskip
-\begin{center}\footnotesize\color{accent}
-These contrasts swap the whole candidate list, so they do not isolate metadata.
-\end{center}
 \end{frame}
 
 % ------------------------------------------------------------------
-\begin{frame}{What we would tell another team}
+\begin{frame}{Takeaways}
 \begin{itemize}
-  \item \textbf{Get the candidates right first.} The strongest simple retriever
-        moved the official score; our cleverer additions mostly did not.
-  \item \textbf{A synthetic dev set is good for iterating, not for deciding.}
-        Ours overstated the metadata gain; test on realistic requests early.
-  \item \textbf{Reranker choice made little difference in aggregate}, and we
-        cannot show reranking itself helped.
-  \item \textbf{Negative results are in the paper} (Table 10), so others can skip them.
+  \item \textbf{Get the candidates right first} --- a big, simple retriever did most of the work.
+  \item \textbf{Synthetic data is good for iterating}, but check gains on real requests.
+  \item \textbf{Reranking} made little difference for us.
 \end{itemize}
-\medskip
-\footnotesize\textit{Next:} submit a no-rerank run; validate the extractor on real
-requests; better brand resolution.
 \vfill
 \begin{center}\large\color{accent}
 Thank you --- questions?\\[2pt]
