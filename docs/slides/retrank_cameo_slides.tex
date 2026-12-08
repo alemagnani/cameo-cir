@@ -270,23 +270,8 @@ but it was the backbone of our best runs.
 {blending brand into a vector dilutes it.}
 \end{frame}
 
-\begin{frame}{What did not work (2/2)}
-\card{Adding every product of the brand}
-{\begin{tikzpicture}[x=0.94cm,y=0.82cm]
-\path[use as bounding box] (0,0) rectangle (7.05,1.90);
-\node[lessonlabel] at (0,1.77) {\strut CANDIDATE POOL $\to$ add products by brand};
-
-\node[mb] (brand) at (1.5,1.14) {brand from request};
-\node[mb] (all) at (4.5,1.14) {all catalogue\\products of brand};
-\node[lessonplain] (vis) at (1.6,.25) {visual candidate list};
-\node[mx] (union) at (4.5,.25) {$\cup$ union};
-\node[lessonplain] (out) at (6.3,.25) {candidate\\pool};
-\draw[ma](brand)--(all); \draw[ma](all)--(union); \draw[ma](vis)--(union); \draw[ma](union)--(out);
-
-\end{tikzpicture}}
-{Added \textcolor{neg}{\textbf{no candidates}} on the official requests.}
-{matching brand names is hard.}
-\par\vspace{-4mm}
+\begin{frame}{What did not work (2/2): keywords from the request}
+\vspace*{4mm}
 \cardtall{Keywords as a hard filter}
 {\begin{tikzpicture}[x=0.94cm,y=0.82cm]
 \path[use as bounding box] (0,0) rectangle (7.05,2.75);
@@ -338,8 +323,6 @@ but it was the backbone of our best runs.
 \begin{itemize}
   \item Same candidates, three different rerankers: \textbf{0.636 / 0.628 / 0.606}
         --- no real difference.
-  \item On Dev, reranking our metadata list made it \textcolor{neg}{worse}
-        (0.200 $\to$ 0.173).
   \item We never submitted a run without reranking, so we cannot show it helps.
 \end{itemize}
 \end{frame}
@@ -354,14 +337,22 @@ but it was the backbone of our best runs.
 \end{tikzpicture}}
 \end{center}
 \medskip
+\footnotesize
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
-\textbf{Synthetic Dev}: clear gain\\[2pt]
-recall@50 \;0.436 $\to$ \textbf{0.527}
+\textbf{Two versions of the same idea}
+\begin{itemize}
+  \item Run5: add all products of the brand, unordered.
+  \item Run1: rank the brand's products by price, place them first.
+\end{itemize}
+\textbf{Weak spot (both):} only works if the request names a brand we can
+match in the catalogue. For Run5 that never happened on the official requests.
 \end{column}
 \begin{column}{0.48\textwidth}
-\textbf{Official (real)}: small gain\\[2pt]
-Run1 with metadata \textbf{0.714} vs.\ Run5 without 0.709\\
+\textbf{Synthetic Dev}: clear gain\\
+recall@50 \;0.436 $\to$ \textbf{0.527}\\[4pt]
+\textbf{Official (real)}: small gain\\
+Run1 \textbf{0.714} vs.\ Run5 0.709 (also a different reranker)\\
 --- still our \textbf{best run}
 \end{column}
 \end{columns}

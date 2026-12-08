@@ -185,15 +185,15 @@ A lot did not work. The published SEARLE method found the answer far less often.
 \end{say}
 
 \begin{say}{Slide 7 --- What did not work (2/2) \hfill 2:40--3:15}
-Adding every product of the requested brand added nothing on the official requests. Inside the metadata path, the LLM also pulls words like ``gel'' and ``acne'' from the request. Keeping only the brand's products whose name or description has both words left nothing. Using them instead as a bonus on the brand's products, on top of price, made it slightly worse than price alone.
+Inside the metadata path, the LLM also pulls words like ``gel'' and ``acne'' from the request. Keeping only the brand's products whose name or description has both words left nothing. Using them instead as a bonus on the brand's products, on top of price, made it slightly worse than price alone.
 \end{say}
 
 \begin{say}{Slide 8 --- Reranking \hfill 3:15--3:50}
-Reranking with a vision-language model did not clearly help. On the same candidates, three different rerankers scored about the same. On our dev set, reranking even made the metadata list worse. And we never submitted a run without reranking, so we can't show it helps.
+Reranking with a vision-language model did not clearly help. On the same candidates, three different rerankers scored about the same. And we never submitted a run without reranking, so we can't show it helps.
 \end{say}
 
 \begin{say}{Slide 9 --- Metadata path \hfill 3:50--4:35}
-Our other path reads brand and price from the request, finds same-brand products near that price, and puts them first. On our synthetic dev set it clearly helped. On the real requests the gain was small: 0.714 with it against 0.709 without. It is still our best run.
+Our other path reads brand and price from the request, finds same-brand products near that price, and puts them first. On our synthetic dev set it clearly helped. Run5 used a simpler version that just added all the brand's products. Both depend on matching the brand named in the request to the catalogue, and that is hard: for Run5 it never matched on the official requests. On our synthetic dev set the path clearly helped; on the real requests the gain was small, 0.714 against 0.709. It is still our best run.
 \end{say}
 
 \begin{say}{Slide 10 --- Official results \hfill 4:35--5:15}

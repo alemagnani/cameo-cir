@@ -466,7 +466,7 @@ g(p) = exp(−ρ² / 2σ²),  ρ = |price_p − price_t| / max(price_t, 1),  σ 
 
 <!-- ============================================================ -->
 <h2 id="talk">The talk: slides and script</h2>
-<p>Target <b>about 5:40</b> (slot: 6 min talk + 2 min Q&amp;A). Checkpoint: be on Slide 8 (reranking) by 3:15. Tone: humble, not self-defeating. Say “did not clearly help” and “we cannot show”, never “useless”; state the bigG gain plainly.</p>
+<p>Target <b>about 5:40</b> (slot: 6 min talk + 2 min Q&amp;A). Checkpoint: be on Slide 8 (reranking) by 3:05. Tone: humble, not self-defeating. Say “did not clearly help” and “we cannot show”, never “useless”; state the bigG gain plainly.</p>
 
 <div class="slides">
 <figure><img src="slide-1.jpg" alt="Slide 1: Title" loading="lazy"></figure>
@@ -488,13 +488,13 @@ g(p) = exp(−ρ² / 2σ²),  ρ = |price_p − price_t| / max(price_t, 1),  σ 
 <div class="say"><div class="lbl"><span>Slide 6 · What did not work (1/2)</span><span>2:05–2:40</span></div><p>A lot did not work. The published SEARLE method found the answer far less often. Combining several CLIP models gave no gain. Rewriting the request with an LLM gave no gain. Mixing the brand into the product vector made it worse.</p></div>
 
 <figure><img src="slide-7.jpg" alt="Slide 7: What did not work (2/2)" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 7 · What did not work (2/2)</span><span>2:40–3:15</span></div><p>Adding every product of the requested brand added nothing on the official requests. Inside the metadata path, the LLM also pulls words like “gel” and “acne” from the request. Keeping only the brand's products whose name or description has both words left nothing. Using them instead as a bonus on the brand's products, on top of price, made it slightly worse than price alone.</p></div>
+<div class="say"><div class="lbl"><span>Slide 7 · What did not work (2/2)</span><span>2:40–3:15</span></div><p>Inside the metadata path, the LLM also pulls words like “gel” and “acne” from the request. Keeping only the brand's products whose name or description has both words left nothing. Using them instead as a bonus on the brand's products, on top of price, made it slightly worse than price alone.</p></div>
 
 <figure><img src="slide-8.jpg" alt="Slide 8: Reranking" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 8 · Reranking</span><span>3:15–3:50</span></div><p>Reranking with a vision-language model did not clearly help. On the same candidates, three different rerankers scored about the same. On our dev set, reranking even made the metadata list worse. And we never submitted a run without reranking, so we can't show it helps.</p></div>
+<div class="say"><div class="lbl"><span>Slide 8 · Reranking</span><span>3:15–3:50</span></div><p>Reranking with a vision-language model did not clearly help. On the same candidates, three different rerankers scored about the same. And we never submitted a run without reranking, so we can't show it helps.</p></div>
 
 <figure><img src="slide-9.jpg" alt="Slide 9: Metadata path" loading="lazy"></figure>
-<div class="say"><div class="lbl"><span>Slide 9 · Metadata path</span><span>3:50–4:35</span></div><p>Our other path reads brand and price from the request, finds same-brand products near that price, and puts them first. On our synthetic dev set it clearly helped. On the real requests the gain was small: 0.714 with it against 0.709 without. It is still our best run.</p></div>
+<div class="say"><div class="lbl"><span>Slide 9 · Metadata path</span><span>3:50–4:35</span></div><p>Our other path reads brand and price from the request, finds same-brand products near that price, and puts them first. On our synthetic dev set it clearly helped. Run5 used a simpler version that just added all the brand's products. Both depend on matching the brand named in the request to the catalogue, and that is hard: for Run5 it never matched on the official requests. On our synthetic dev set the path clearly helped; on the real requests the gain was small, 0.714 against 0.709. It is still our best run.</p></div>
 
 <figure><img src="slide-10.jpg" alt="Slide 10: Official results" loading="lazy"></figure>
 <div class="say"><div class="lbl"><span>Slide 10 · Official results</span><span>4:35–5:15</span></div><p>Officially, what mattered most was the bigger CLIP. With the same reranker, switching the candidates from SEARLE to big CLIP gained 0.08 and 0.10. We were third of five teams, and the top four are within 0.019.</p></div>
