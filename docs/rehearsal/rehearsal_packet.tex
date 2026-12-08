@@ -39,7 +39,7 @@ Items marked \inpaper{} are safe to quote.
   \item \textbf{Talk slot:} 8 minutes total = \textbf{6 min talk + 2 min Q\&A}, hybrid CAMEO
         session (organizers' email of 27 Oct). Program:
         \url{https://research.nii.ac.jp/ntcir/ntcir-19/program20261016.html}.
-  \item \textbf{Slides:} \texttt{docs/slides/retrank\_cameo\_slides.pdf} --- 7 slides, 16:9.
+  \item \textbf{Slides:} \texttt{docs/slides/retrank\_cameo\_slides.pdf} --- 10 slides, 16:9.
         Target \textbf{5:40--5:50} so you never get cut off.
   \item \textbf{Poster:} \texttt{docs/poster/NTCIR19-CAMEO-MagnaniA-poster.pdf} --- A0 portrait,
         fonts embedded. \textbf{Upload deadline was 27 Nov (AoE)} --- confirm you have the upload receipt; if not, email \texttt{ntc19-poster@nii.ac.jp}. Form:
@@ -123,122 +123,116 @@ model, built on a standard two-stage design (Stage-1 retrieval $\to$ Stage-2 VLM
 
 %=====================================================================
 \section{The message in one breath}
-\begin{say}{One sentence}
-On CAMEO's skincare catalogue, getting the right products into the candidate pool mattered
-more, in aggregate, than how we reranked them: product metadata, especially price, finds what
-a visual encoder can't, and local open-weight rerankers are competitive with a hosted API at
-near-zero marginal cost.
+\begin{say}{One sentence (talk framing)}
+This is an honest report: most of what we tried did not work, reranking did not clearly
+help, and our synthetic dev set shaped a strategy whose gain on the real topics was small.
+What did move the official score was the simplest thing: a bigger CLIP adding an image
+vector and a text vector.
 \end{say}
 
-\textbf{Three claims} (in this order, everywhere):
+\textbf{Three lessons} (in this order in the talk):
 \begin{enumerate}
-  \item \textbf{Recall is the ceiling.} On our single-answer Dev set, no reranker over a fixed pool can exceed recall at that pool depth.
-  \item \textbf{Price is the metadata signal that matters.} Numeric price is not available to the visual-only component.
-  \item \textbf{Local open-weight VLM rerankers are competitive} with a hosted API at
-        $\sim$\$0 marginal cost.
+  \item \textbf{Most ideas did not work.} SEARLE, backbone ensembling, query rewriting,
+        brand in the embedding, brand-union, format/claim filters and bonuses, MagicLens.
+  \item \textbf{Reranking did not clearly help.} Three rerankers on one pool: 0.030 apart,
+        $p\approx0.52$; on Dev, reranking the metadata pool lowered 0.200 $\to$ 0.173;
+        no no-rerank run was submitted.
+  \item \textbf{Synthetic Dev overstated the metadata gain.} Dev R@50 0.436 $\to$ 0.527, but
+        free-form Dev 0.115 vs.\ 0.119, and Run1 vs.\ Run5 only 0.714 vs.\ 0.709.
 \end{enumerate}
 
-\textbf{Five numbers to know cold} \inpaper:
+\textbf{Numbers to know cold} \inpaper:
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule
 0.740 / 0.714 & best official nDCG@5 / @10 (Run1); 3rd of 5 teams at both cutoffs \\
-0.019 & spread of the top four teams on nDCG@10 (no ordering claimed among 2nd--4th) \\
-0.436 $\to$ 0.527 & Dev R@50: best visual vs.\ metadata-fused Stage-1 \\
-0.084 $\to$ 0.232 & Dev metadata-only nDCG@10: brand only vs.\ brand + price \\
-0.030 vs.\ +0.078 / +0.103 & official: reranker swap vs.\ Stage-1 swap (nDCG@10) \\
+0.019 & spread of the top four teams on nDCG@10 (no ordering among 2nd--4th) \\
++0.078 / +0.103 & official, same reranker, bigG candidates instead of SEARLE \\
+0.030, $p\approx0.52$ & official, same pool, three rerankers \\
+0.436 $\to$ 0.527 & Dev R@50, visual vs.\ metadata-fused (templated Dev) \\
+0.115 vs.\ 0.119 & 2{,}083-query Dev (79\% free-form): metadata vs.\ bigG alone \\
+0.586 vs.\ 0.870 & official Run1: price-band topics vs.\ the rest \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
 %=====================================================================
 \section{The 6-minute talk script}
-About 125 words per minute. The times are cumulative targets. Read it aloud with a timer
-at least three times; the bracketed lines are what to cut if you are running long.
+About 125 words per minute; ten slides, so keep moving. Slides 5--6 are scan slides:
+name each attempt in one line, do not read the cards.
 
-\begin{say}{Slide 1 --- Title \hfill 0:00--0:20}
-Hi, I'm Alessandro Magnani, team retrank. This talk is about composed image retrieval on
-CAMEO's skincare catalogue, and the main message fits in one line: on this task, getting the
-right products into the candidate pool mattered more, on average, than how we reranked them.
+\begin{say}{Slide 1 --- Title \hfill 0:00--0:10}
+Hi, I'm Alessandro Magnani, team retrank. This is an honest report: most of what we tried
+did not work, and I'll show you the evidence.
 \end{say}
 
-\begin{say}{Slide 2 --- The task \hfill 0:20--1:20}
-You get a photo of a product and a shopper's request --- ``the same product but cheaper'',
-``a gel cleanser from brand X'' --- and you rank 4,086 Vietnamese skincare products. There
-are 20 official topics, judged by pooling all teams' runs, scored with nDCG at 5 and 10.
-
-What makes it interesting is on the right: many requests are about price, brand or
-format. Those are structured fields --- especially numeric price --- that our visual-only
-component doesn't consume directly.
-
-One note before any numbers: I'll quote three kinds. Our own synthetic dev set, with one
-exact answer per query; a Claude vision-judge proxy on the official queries; and the
-official human scores. They are not comparable to each other.
+\begin{say}{Slide 2 --- Thanks \hfill 0:10--0:25}
+First, thank you to the NTCIR-19 organisers, to the CAMEO organisers for building the task,
+the catalogue and the topics, and to the assessors, whose judgments are the scores that count.
 \end{say}
 
-\begin{say}{Slide 3 --- Approach \hfill 1:20--2:10}
-Two stages. Stage 1 has two branches. The \emph{visual} branch is training-free: we
-combine CLIP ViT-bigG embeddings of the reference image and the request, and each product's
-image is fused with its name.
-
-The \emph{metadata} branch uses an LLM to read the request and pull out the target brand,
-price, format and claim. We then score products of that brand by how close their price is,
-plus keyword matches --- and if no brand is confidently named, the branch stays silent.
-
-We put confident metadata hits first, then the visual list. Stage 2 is an open-weight VLM,
-Qwen2.5-VL-72B, served locally, which reorders the top twenty.
+\begin{say}{Slide 3 --- Task and yardsticks \hfill 0:25--1:00}
+A photo of a product plus a shopper's request --- ``same but cheaper'', ``a gel cleanser from
+brand X'' --- and we rank 4,086 Vietnamese skincare products. Twenty official topics, judged by
+people. Because there were no labels, we built our own dev set from templates, with one exact
+answer per query. Keep that in mind: it is synthetic, and it will matter later.
 \end{say}
 
-\begin{say}{Slide 4 --- Finding 1: recall is the ceiling \hfill 2:10--3:00}
-First finding. A reranker can only reorder what Stage 1 found. With one gold answer per dev
-query, the best any reranker can do is the pool's recall.
-
-Look at recall at 50. The textual-inversion baseline, SEARLE, gets 0.15. The best visual
-backbone we evaluated gets 0.44 --- the visual backbones we tried topped out there. Adding
-metadata takes it to 0.53.
-
-So: raise the ceiling in Stage 1. Reranking only closes the gap beneath it.
+\begin{say}{Slide 4 --- Our best retrieval \hfill 1:00--1:50}
+Our best retrieval is simple. Top row: the reference photo and the request text each go through
+CLIP ViT-bigG, and we add the two vectors. Bottom row: each product's photo and its name go
+through the same CLIP, mixed 0.8 image, 0.2 name. Then cosine similarity over the whole
+catalogue. No training, and no price or brand fields. It isn't new --- it's plain CLIP
+composition on the largest open CLIP we could run --- and it still misses the answer for most
+dev queries.
 \end{say}
 
-\begin{say}{Slide 5 --- Finding 2: price; local rerankers \hfill 3:00--4:00}
-Which metadata matters? Turning on one term at a time: brand alone gives 0.084; adding
-price jumps to 0.232; adding the format and claim keywords on top actually lowers it a
-little. Price is the signal --- it's exactly what ``cheaper'' asks for, and numeric price isn't
-available to our visual-only component. The honest limit: on our larger, mostly free-form dev set, metadata is roughly neutral.
+\begin{say}{Slides 5--6 --- What did not work \hfill 1:50--3:00}
+Lesson one: most of what we tried did not work. The published SEARLE baseline reached a
+third of bigG's recall. Ensembling backbones changed nothing: they agree on easy cases and miss
+the same hard ones. Rewriting the request into a richer caption changed nothing. Putting brand
+into the embedding made it worse.
 
-On the right, rerankers. Same candidate pool, proxy judge: three of four local open models
-score above the hosted Haiku API, Pixtral just below. The gaps are within noise, so I'd call
-them competitive --- [but the cost changes from about eleven dollars a pass to roughly zero
-once a GPU is rented; our whole GPU bill was about sixty dollars.]
+Next slide. Our symbolic brand lookup added no candidates on the official topics. Format and
+claim keywords as filters emptied the pool, and as bonuses they lowered the score.
+MagicLens we could not even run.
 \end{say}
 
-\begin{say}{Slide 6 --- Official results \hfill 4:00--5:10}
-Officially, our primary run --- metadata-fused plus Qwen-72B --- scored 0.740 and 0.714:
-third of five teams at both cutoffs. At nDCG at 10 the top four are within 0.019, so I
-wouldn't read an order into second to fourth.
-
-Our five runs form a useful controlled comparison. Runs 2 to 4 share an identical candidate
-pool with three different rerankers: they differ by only 0.03, not significant. Keep the
-reranker fixed and change the Stage-1 pool, and you gain 0.08 and 0.10. So, in aggregate,
-candidate generation is the bigger lever.
-
-Two caveats. Per topic, the reranker choice still swings up to 0.22. And these contrasts
-change the whole Stage 1 --- Run 5's brand-union added no candidates on the official topics ---
-so the metadata-specific evidence comes from the dev ablation.
+\begin{say}{Slide 7 --- Reranking \hfill 3:00--3:50}
+Lesson two: reranking did not clearly help. On the official topics, three different VLM
+rerankers on the same pool were 0.03 apart --- not significant. On dev, reranking our metadata
+pool lowered the score. And we never submitted a run without reranking, so we cannot claim it
+helped. To be fair, single topics swing up to 0.22, and on a visual pool it moved the right item
+up more often than down.
 \end{say}
 
-\begin{say}{Slide 7 --- Takeaways \hfill 5:10--5:50}
-To wrap up. Recall, not reranking, caps this task in aggregate. Structured metadata ---
-especially price --- adds signals the visual-only component doesn't have. And local open rerankers are competitive
-at near-zero marginal cost. One caution: in one dev comparison, visually reranking the metadata
-pool lowered quality from 0.200 to 0.173, and we haven't verified why. Next: better brand
-resolution, repeating that audit, and validating the extractor on natural queries. Thank you
---- happy to take questions.
+\begin{say}{Slide 8 --- Synthetic vs.\ real \hfill 3:50--4:50}
+Lesson three. On our templated dev set, metadata --- mostly price --- looked like a clear win:
+recall at 50 from 0.44 to 0.53. So we built our strategy around it. Away from the templates it
+shrank: with extracted fields, with free-form requests where it was neutral, and officially,
+where our metadata run and our non-metadata run finish 0.005 apart. And the price-band topics we
+designed for were our hardest. Our templates encoded our own idea of the answer.
 \end{say}
 
-\textbf{If you're behind:} at 4:00 you should be starting Slide 6. If you're past 4:20,
-skip the bracketed cost aside on Slide 5 and shorten the caveats to one sentence:
-``these swap the whole Stage 1, so metadata's own effect is shown on dev.''
+\begin{say}{Slide 9 --- What moved the score \hfill 4:50--5:30}
+What did move the official score was the bigger CLIP. Same reranker, bigG candidates instead
+of SEARLE: plus 0.08 and plus 0.10. That put us third of five, with the top four within 0.019,
+so I wouldn't read anything into second to fourth.
+\end{say}
+
+\begin{say}{Slide 10 --- Advice \hfill 5:30--6:00}
+So, what I'd tell another team: get the candidates right first; use a synthetic dev set to
+iterate, not to decide; and don't expect much from the reranker choice. All our negative results
+are in the paper. Thank you.
+\end{say}
+
+\textbf{If you're behind:} at 3:00 you should be on Slide 7. If late, cut the ``to be fair''
+sentence on Slide 7 and the MagicLens line on Slide 6.
+
+\begin{caution}
+\textbf{Humble, not self-defeating.} Say ``did not clearly help'' and ``we cannot show'', not
+``reranking is useless''. The bigG gain is real: state it plainly, as the simple thing that worked.
+\end{caution}
 
 %=====================================================================
 \section{Poster pitches}
