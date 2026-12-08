@@ -186,6 +186,12 @@ but it was the backbone of our best runs.
   #2\par\vspace{1mm}
   {\footnotesize\raggedright #3\\\textit{Why (our guess):} #4\par}
   \end{minipage}}
+\newcommand{\cardtall}[4]{%
+  \begin{minipage}[t][4.15cm][t]{0.485\textwidth}
+  {\small\bfseries #1\par}\vspace{1mm}
+  #2\par\vspace{1mm}
+  {\footnotesize\raggedright #3\\\textit{Why (our guess):} #4\par}
+  \end{minipage}}
 \tikzset{mb/.style={draw=accent!65, rounded corners=2pt, align=center,
   font=\footnotesize, minimum height=5mm, inner sep=3pt, fill=accent!5},
   mx/.style={mb,draw=neg, text=neg, very thick, fill=neg!7},
@@ -280,36 +286,36 @@ but it was the backbone of our best runs.
 \end{tikzpicture}}
 {Added \textcolor{neg}{\textbf{no candidates}} on the official requests.}
 {matching brand names is hard.}
-\hfill
-\card{Keywords as hard filters}
+\par\vspace{-4mm}
+\cardtall{Keywords as a hard filter}
 {\begin{tikzpicture}[x=0.94cm,y=0.82cm]
-\path[use as bounding box] (0,0) rectangle (7.05,1.90);
-\node[lessonlabel] at (0,1.77) {\strut CANDIDATE POOL $\to$ require both matches};
-
-\node[lessonplain] (pool) at (.85,.85) {\lessonpool\\candidates};
-\node[mx] (filter) at (3.65,.85) {same brand\\AND ``gel'' / ``acne''};
-\node[lessonplain,text=neg] (out) at (6.25,.85) {{\Large $\varnothing$}\\empty pool};
-\draw[ma](pool)--(filter); \draw[ma,draw=neg](filter)--(out);
-
+\path[use as bounding box] (0,0) rectangle (7.05,2.75);
+\node[lessonlabel] at (0,2.63) {\strut METADATA PATH $\to$ filter the brand's products};
+\node[mb,font=\scriptsize] (rq) at (1.25,1.95) {request: ``gel cleanser\\for acne, still Pond's''};
+\node[mb,font=\scriptsize] (ex) at (4.7,1.95) {LLM extracts: brand \textbf{Pond's},\\format \textbf{gel}, claim \textbf{acne}};
+\draw[ma](rq)--(ex);
+\node[lessonplain,font=\scriptsize] (pool) at (.8,.45) {\lessonpool\\all Pond's products};
+\node[mx,font=\scriptsize] (f) at (4.0,.55) {keep only if name/description\\has ``gel'' \textbf{AND} ``acne''};
+\node[lessonplain,text=neg,font=\scriptsize] (o) at (6.6,.55) {{\large $\varnothing$}\\empty};
+\draw[ma](ex.south)--(ex.south|-f.north); \draw[ma](pool)--(f); \draw[ma,draw=neg](f)--(o);
 \end{tikzpicture}}
-{The pool becomes empty.}
+{Almost no product of the brand mentions both words: nothing left to return.}
 {too strict.}
-\par\vspace{1mm}
-\card{Keywords as a score bonus}
+\hfill
+\cardtall{Keywords as a score bonus}
 {\begin{tikzpicture}[x=0.94cm,y=0.82cm]
-\path[use as bounding box] (0,0) rectangle (7.05,1.90);
-\node[lessonlabel] at (0,1.77) {\strut METADATA RANKING $\to$ change the score};
-
-\node[mb] (base) at (1.35,1.08) {brand + price\\score};
-\node[mx] (bonus) at (4.05,1.08) {$+$ keyword bonus\\``gel'' / ``acne''};
-\node[lessonplain] (score) at (6.3,1.08) {new\\score};
-\node[lessonplain] at (3.4,.23) {\lessonpool\quad re-order candidates};
-\draw[ma](base)--(bonus); \draw[ma](bonus)--(score);
-
+\path[use as bounding box] (0,0) rectangle (7.05,2.75);
+\node[lessonlabel] at (0,2.63) {\strut METADATA PATH $\to$ score the brand's products};
+\node[mb,font=\scriptsize] (rq) at (1.25,1.95) {request: ``gel cleanser\\for acne, still Pond's''};
+\node[mb,font=\scriptsize] (ex) at (4.7,1.95) {LLM extracts: brand \textbf{Pond's},\\format \textbf{gel}, claim \textbf{acne}};
+\draw[ma](rq)--(ex);
+\node[lessonplain,font=\scriptsize] (pool) at (.8,.45) {\lessonpool\\all Pond's products};
+\node[mx,font=\scriptsize] (f) at (4.0,.55) {score $=$ price closeness\\$+2$ if ``gel'' in name/desc.\\$+2$ if ``acne'' in name/desc.};
+\node[lessonplain,font=\scriptsize] (o) at (6.6,.55) {Pond's list\\re-ordered};
+\draw[ma](ex.south)--(ex.south|-f.north); \draw[ma](pool)--(f); \draw[ma](f)--(o);
 \end{tikzpicture}}
-{Slightly \textcolor{neg}{worse} on Dev.}
-{keyword matches are noisy.}
-
+{Slightly \textcolor{neg}{worse} on Dev than price alone.}
+{product names and descriptions are a noisy match.}
 \end{frame}
 
 
